@@ -132,10 +132,9 @@ export default async function RootLayout({
       className={`${fontDisplay.variable} ${fontSans.variable} ${fontMono.variable} ${fontUrdu.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
-      </head>
       <body>
+        {/* Kept out of <head>: Netlify injects a comment there, which breaks hydration of anything React renders in it. */}
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
         <MotionProvider
           defaultEnabled={site?.motion_enabled_default ?? true}
           animationSpeed={theme?.animation_speed || "subtle"}
