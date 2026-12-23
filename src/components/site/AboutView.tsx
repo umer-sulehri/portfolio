@@ -1,6 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { PublicBundle } from "@/lib/db/repository";
+import { communityGallery, type GalleryPhoto } from "@/content/gallery";
+import { presentation } from "@/content/presentation";
 import { experiencePeriod, isTraining } from "@/lib/site/helpers";
 import { Mihrab } from "./Mihrab";
 import { Reveal } from "./Reveal";
@@ -12,6 +15,8 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
   const exp = experiences.filter((e) => e.status === "published").sort((a, b) => a.sort_order - b.sort_order);
   const principles = profile.about_blocks.filter((b) => b.isEnabled);
   const certs = certifications.filter((c) => c.status === "published").sort((a, b) => a.sort_order - b.sort_order);
+  const workshop = communityGallery.find((p) => p.src.includes("build-with-ai-4"));
+  const auditorium = communityGallery.find((p) => p.src.includes("ai-seekho"));
   const degrees = education.filter((e) => e.status === "published");
 
   return (
@@ -31,11 +36,22 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
 
       <section className="ss-section" style={{ paddingTop: "1rem" }} aria-labelledby="story-title">
         <div className="ss-wrap ss-two">
-          <SectionHead urdu="کہانی" id="story-title" title="How I got here" />
+          <div className="ss-story-side">
+            <SectionHead urdu="کہانی" id="story-title" title="How I got here" />
+            {workshop ? <Photo photo={workshop} sizes="(max-width: 899px) 92vw, 420px" /> : null}
+          </div>
           <Reveal className="ss-prose">
             {profile.about_story.split("\n\n").map((para) => (
               <p key={para.slice(0, 32)}>{para}</p>
             ))}
+            <dl className="ss-dl ss-glance">
+              {presentation.glance.map((g) => (
+                <div key={g.label}>
+                  <dt>{g.label}</dt>
+                  <dd>{g.value}</dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
         </div>
       </section>
@@ -77,6 +93,25 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
           </ul>
         </div>
       </section>
+
+      {auditorium ? (
+        <section className="ss-section" aria-labelledby="outside-title">
+          <div className="ss-wrap">
+            <SectionHead
+              urdu="برادری"
+              id="outside-title"
+              title="Outside client work"
+              note="I help organise developer events with GDG Cloud Lahore: volunteers, check-in and everything that has to go right on the day."
+              aside={
+                <Link className="ss-link" href="/events">
+                  Events and photos <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              }
+            />
+            <Photo photo={auditorium} sizes="(max-width: 1240px) 100vw, 1200px" wide />
+          </div>
+        </section>
+      ) : null}
 
       <section className="ss-section" aria-labelledby="edu-title">
         <div className="ss-wrap">
@@ -120,5 +155,16 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
         </div>
       </section>
     </main>
+  );
+}
+
+function Photo({ photo, sizes, wide }: { photo: GalleryPhoto; sizes: string; wide?: boolean }) {
+  return (
+    <figure className="ss-photo" data-wide={wide ? "true" : undefined}>
+      <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes={sizes} />
+      <figcaption>
+        {photo.title} <span className="ss-muted">· {photo.detail}</span>
+      </figcaption>
+    </figure>
   );
 }

@@ -1,10 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { PublicBundle } from "@/lib/db/repository";
 import type { Experience } from "@/types/cms";
 import { communityGallery } from "@/content/gallery";
 import { presentation } from "@/content/presentation";
-import { experiencePeriod, hostOf, isTraining, socialUrl } from "@/lib/site/helpers";
+import { experiencePeriod, hostOf, isTraining, projectCover, socialUrl } from "@/lib/site/helpers";
 import { Reveal } from "./Reveal";
 import { SectionHead } from "./SectionHead";
 import { WorkStack } from "./WorkStack";
@@ -25,7 +26,7 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
   const selected = published
     .filter((p) => p.is_featured && p.slug !== flagship?.slug && p.slug !== venture?.slug)
     .sort((a, b) => a.sort_order - b.sort_order)
-    .slice(0, 4);
+    .slice(0, 5);
 
   const exp = experiences.filter((e) => e.status === "published").sort((a, b) => a.sort_order - b.sort_order);
   const career = exp.filter((e) => e.organization === presentation.careerOrganization);
@@ -108,6 +109,7 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
                 </p>
                 <h3 className="ss-display ss-flagship-title">{flagship.title}</h3>
                 <p className="ss-lead">{flagship.short_description}</p>
+                <Shot src={projectCover(flagship)} alt={`${flagship.title} menu page`} />
                 <ul className="ss-modules" aria-label={`${flagship.title} modules`}>
                   {presentation.flagshipModules.map((m) => (
                     <li key={m.label}>
@@ -242,13 +244,16 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
                 ) : null}
               </div>
             </Reveal>
-            <Reveal as="ul" className="ss-services" delay={90}>
-              {presentation.ventureServices.map((s) => (
-                <li key={s}>
-                  <Star size={16} />
-                  {s}
-                </li>
-              ))}
+            <Reveal className="ss-venture-side" delay={90}>
+              <Shot src={projectCover(venture)} alt={`${venture.title} website`} />
+              <ul className="ss-services">
+                {presentation.ventureServices.map((s) => (
+                  <li key={s}>
+                    <Star size={16} />
+                    {s}
+                  </li>
+                ))}
+              </ul>
             </Reveal>
           </div>
         </section>
@@ -384,6 +389,15 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
         </div>
       </section>
     </main>
+  );
+}
+
+function Shot({ src, alt }: { src: string; alt: string }) {
+  if (!src) return null;
+  return (
+    <div className="ss-shot">
+      <Image src={src} alt={alt} fill sizes="(max-width: 999px) 92vw, 600px" />
+    </div>
   );
 }
 

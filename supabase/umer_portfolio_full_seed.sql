@@ -263,7 +263,7 @@ VALUES
  '["Agency direction","Solution planning","Client and project coordination"]'::jsonb,
  '[]'::jsonb,'Agency website and digital delivery workflows.',
  'Agency collaborators','Founder','Ongoing',
- 'https://unova.netlify.app','https://github.com/umer-sulehri/unova.git','','','[]'::jsonb,
+ 'https://unova-experts.vercel.app','https://github.com/umer-sulehri/unova.git','','','[]'::jsonb,
  '["Next.js","Supabase","UI/UX","Web Development","Digital Marketing"]'::jsonb,TRUE,'published',5,
  'Unova | Digital Agency','Digital solutions, design, development, and growth services.');
 
@@ -283,7 +283,7 @@ VALUES
  '[]'::jsonb,
  '["React","Next.js","JavaScript","PHP","Laravel","Node.js","Python","MySQL","Supabase","REST APIs"]'::jsonb,
  TRUE,'published',2),
-('30000000-0000-4000-8000-000000000013','unova-founder','Unova','https://unova.netlify.app',
+('30000000-0000-4000-8000-000000000013','unova-founder','Unova','https://unova-experts.vercel.app',
  'Founder','Founder','Pakistan','2026','','TRUE',
  'Building a digital agency focused on design, software development, and digital growth.',
  '["Shape service direction and agency positioning","Plan digital projects and delivery","Coordinate creative and technical work"]'::jsonb,

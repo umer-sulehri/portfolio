@@ -3,11 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Project } from "@/types/cms";
 import { hostOf, projectCover } from "@/lib/site/helpers";
 import { Reveal } from "./Reveal";
+import { useCalmMotion } from "./useCalmMotion";
 import { TileArt } from "./TileArt";
 
 const TONES = ["lapis", "teal", "mustard", "brick"] as const;
@@ -26,7 +27,7 @@ export function WorkStack({ projects }: { projects: Project[] }) {
 }
 
 function Panel({ project, index, total, progress }: { project: Project; index: number; total: number; progress: MotionValue<number> }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalmMotion();
   const scale = useTransform(progress, [index / total, 1], [1, 1 - (total - 1 - index) * 0.03]);
   const cover = projectCover(project);
 

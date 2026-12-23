@@ -906,3 +906,18 @@ html.ss-motion .ss [data-reveal].is-in { opacity: 1; transform: none; }
 .ss-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .ss-status[data-tone="done"]::before { background: var(--ss-muted); }
+
+/* ---------- Images inside sections ---------- */
+
+.ss-shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; border: 1px solid var(--ss-line); }
+.ss-shot img { object-fit: cover; object-position: 0 0; }
+.ss-venture-side { display: grid; gap: 1.25rem; align-content: end; }
+.ss-venture-side .ss-shot { border-color: rgb(255 255 255 / 0.2); }
+.ss-story-side { display: grid; gap: 1rem; align-content: start; }
+.ss-glance { margin-top: 2.5rem; border-top: 1px solid var(--ss-line-strong); }
+.ss-photo { margin: 0; display: grid; gap: 0.75rem; }
+.ss-photo img { display: block; width: 100%; height: auto; max-width: 26rem; border-radius: 10px; }
+.ss-photo[data-wide] img { max-width: none; aspect-ratio: 21 / 10; object-fit: cover; }
+.ss-photo figcaption { font-size: 0.875rem; }
+.ss-flagship > .ss-sheet { align-self: start; }
+.ss-modules li { align-content: start; }

@@ -38,7 +38,26 @@ export const presentation = {
     timetracker: "/images/work/timetracker.jpg",
     kaar4u: "/images/work/kaar4u.jpg",
     silksoul: "/images/work/silksoul.jpg",
+    "moon-grill": "/images/work/moon-grill.jpg",
+    "cv-builder-pro": "/images/work/cv-builder-pro.jpg",
+    "pdf-tools": "/images/work/pdf-tools.jpg",
+    "sameday-delivery": "/images/work/sameday-delivery.jpg",
+    "devonsite-evaluation": "/images/work/devonsite-evaluation.jpg",
+    pixly: "/images/work/pixly.jpg",
+    unova: "/images/work/unova.jpg",
   } as Record<string, string>,
+
+  /** Quick facts on the About page (source: CV). */
+  glance: [
+    { label: "Based in", value: "Lahore, Pakistan" },
+    { label: "Now", value: "Project Manager at DevOnSite" },
+    { label: "Also", value: "Founder of Unova, a digital agency" },
+    { label: "Strongest in", value: "Laravel, PHP, React, Next.js, MySQL and REST APIs" },
+    { label: "Delivery", value: "Requirement analysis, sprint planning, scope and stakeholder communication" },
+    { label: "Community", value: "GDG Cloud Lahore; Event Management Head for DevFest Lahore 2026" },
+    { label: "Languages", value: "English and Urdu" },
+    { label: "Open to", value: "Remote roles with international teams" },
+  ],
 
   timezone: "Asia/Karachi",
   timezoneLabel: "UTC+5",

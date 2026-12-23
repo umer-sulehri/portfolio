@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useCalmMotion } from "./useCalmMotion";
 
 const TURNS = 5;
 const STEP = 80;
@@ -21,7 +22,7 @@ function strand(dir: 1 | -1, from = 0, to = TURNS) {
 /** Engineering and delivery as two threads that weave together as the section scrolls by. */
 export function Braid() {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useCalmMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.6"] });
   const clip = useTransform(scrollYProgress, (v) => `inset(0 0 ${(1 - v) * 100}% 0)`);
 
