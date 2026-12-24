@@ -21,38 +21,25 @@ export const viewport: Viewport = {
   ],
 };
 
-const SEO_KEYWORDS = [
-  "Technical Project Manager",
-  "Full-Stack Developer",
-  "Laravel Developer",
-  "React Developer",
-  "Next.js Developer",
-  "Software Engineer",
-  "Remote Technical Project Manager",
-  "Muhammad Umer Sulehri",
-  "Lahore",
-  "Pakistan",
-];
-
 // Runs before paint: applies the saved colour scheme (the admin picks the default) and enables reveal animations.
 const prePaintScript = (mode: "light" | "dark" | "system") => `(function(){try{var d=document.documentElement;var t=localStorage.getItem("ss-theme");if(t!=="light"&&t!=="dark"){t="${mode}"}if(t==="system"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.setAttribute("data-ss-theme",t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("ss-motion")}}catch(e){}})();`;
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
-    const { site } = await getPublicPortfolioBundle();
+    const { site, profile } = await getPublicPortfolioBundle();
+    const { knownAs, googleVerification } = getSiteContent(profile);
     const baseUrl = resolveBaseUrl(site.canonical_base_url);
     return {
       metadataBase: new URL(baseUrl),
       title: {
         default: site.seo_default_title || site.site_name,
-        template: `%s · ${site.site_name}`,
+        template: `%s | ${knownAs}`,
       },
       description: site.seo_default_description || site.site_tagline,
-      applicationName: site.site_name,
-      keywords: SEO_KEYWORDS,
+      applicationName: knownAs,
       authors: [{ name: "Muhammad Umer Sulehri" }],
       creator: "Muhammad Umer Sulehri",
-      alternates: { canonical: "/" },
+      ...(googleVerification ? { verification: { google: googleVerification } } : {}),
       twitter: { card: "summary_large_image" },
       robots: site.robots_index
         ? { index: true, follow: true }
@@ -62,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: site.seo_default_description || site.site_tagline,
         images: site.seo_default_og_image ? [site.seo_default_og_image] : undefined,
         type: "website",
-        siteName: site.site_name,
+        siteName: knownAs,
         locale: "en_US",
       },
       icons: site.favicon_url ? { icon: site.favicon_url } : undefined,
@@ -72,7 +59,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "Muhammad Umer Sulehri — Technical Project Manager & Full-Stack Developer",
       description:
         "Technical Project Manager and Full-Stack Developer (Laravel, React, Next.js), open to remote work.",
-      keywords: SEO_KEYWORDS,
     };
   }
 }

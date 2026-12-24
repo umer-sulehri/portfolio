@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { PublicPageShell, loadPublicContext } from "@/components/public/PublicPageShell";
 import { getSiteContent } from "@/lib/site/site-content";
 import { ContactSection } from "@/components/public/ContactSection";
@@ -7,12 +8,10 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { bundle } = await loadPublicContext();
-  const seo = bundle.seoPages.find((s) => s.route_path === "/contact");
-  return {
-    title: seo?.page_title || "Contact",
-    alternates: { canonical: "/contact" },
-    description: seo?.meta_description || "Get in touch for collaborations and inquiries.",
-  };
+  return pageMeta(bundle, "/contact", {
+    title: "Contact",
+    description: "Get in touch for collaborations and inquiries.",
+  });
 }
 
 export default async function ContactPage() {

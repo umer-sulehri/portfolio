@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { PublicPageShell, loadPublicContext } from "@/components/public/PublicPageShell";
 import { Urdu } from "@/components/site/Urdu";
 import { getSiteContent } from "@/lib/site/site-content";
@@ -8,12 +9,10 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { bundle } = await loadPublicContext();
-  const seo = bundle.seoPages.find((s) => s.route_path === "/work") ?? bundle.seoPages.find((s) => s.route_path === "/projects");
-  return {
-    title: seo?.page_title ? { absolute: seo.page_title } : "Work",
-    description: seo?.meta_description || "Projects and product case studies.",
-    alternates: { canonical: "/work" },
-  };
+  return pageMeta(bundle, "/work", {
+    title: "Projects",
+    description: "Projects and product case studies.",
+  });
 }
 
 export default async function WorkPage() {

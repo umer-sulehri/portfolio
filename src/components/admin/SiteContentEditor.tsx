@@ -34,6 +34,7 @@ const PAGE_INFO: Record<PageKey, string> = {
   gallery: "Community page: photos",
   speaking: "Community page: talks (shown once one is published)",
   about: "About page",
+  who: "About page: who you are (Google reads this)",
   story: "About page: your story",
   principles: "About page: how you work",
   history: "About page: experience",
@@ -227,6 +228,10 @@ export function SiteContentEditor({ initialTab }: { initialTab?: string }) {
               <Field label="CV button"><input className={input} value={content.cvButton} onChange={(e) => set({ cvButton: e.target.value })} /></Field>
             </div>
           </Panel>
+          <Panel title="Google">
+            <Field label="Name people search for"><input className={input} value={content.knownAs} onChange={(e) => set({ knownAs: e.target.value })} /></Field>
+            <Field label="Google Search Console code (paste the whole HTML tag)"><input className={input} value={content.googleVerification} placeholder='<meta name="google-site-verification" content="..." />' onChange={(e) => set({ googleVerification: e.target.value })} /></Field>
+          </Panel>
           <Panel title="Main project">
             <Field label="Project shown large on the homepage"><ProjectSelect projects={projects} value={content.flagshipSlug} onChange={(flagshipSlug) => set({ flagshipSlug })} /></Field>
             <Pairs legend="Parts of the system" names={["Part", "Who uses it"]} rows={content.flagshipModules.map((m) => [m.label, m.note])} onChange={(rows) => set({ flagshipModules: rows.map(([label, note]) => ({ label, note })) })} />
@@ -329,7 +334,7 @@ export function SiteContentEditor({ initialTab }: { initialTab?: string }) {
                 value={content.pages[k]}
                 noteHint={k === "about" ? "Edit the intro in Hero & Profile" : k === "principles" ? "Uses your philosophy from Hero & Profile when empty" : undefined}
                 noteDisabled={k === "about"}
-                noUrdu={["timeline", "achievements", "media", "blog"].includes(k)}
+                noUrdu={["who", "timeline", "achievements", "media", "blog"].includes(k)}
                 onChange={(patch) => set({ pages: { ...content.pages, [k]: { ...content.pages[k], ...patch } } })}
               />
             </Panel>

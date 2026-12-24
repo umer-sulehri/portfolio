@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { projectGraph, withName } from "@/lib/site/seo";
+import { getSiteContent } from "@/lib/site/site-content";
 import Image from "@/components/site/SiteImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,10 +21,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const project = await getRecordByField<Project>("projects", "slug", slug);
-  if (!project) return { title: "Project Not Found" };
+  const { bundle, previewMode } = await loadPublicContext();
+  if (!project || (!previewMode && project.status !== "published")) return { title: "Project Not Found" };
   const image = project.og_image_url || project.cover_image_url;
+  const { knownAs } = getSiteContent(bundle.profile);
   return {
-    title: { absolute: project.seo_title || `${project.title} — Case study` },
+    title: { absolute: withName(project.seo_title || `${project.title} case study`, knownAs) },
     description: project.seo_description || project.short_description,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {
@@ -62,6 +67,7 @@ export default async function ProjectDetailPage({
 
         return (
           <main id="main-content">
+            <JsonLd data={projectGraph(bundle, project, cover)} />
             <header className="ss-page-head">
               <div className="ss-wrap">
                 <div className="ss-head-rule ss-mono">

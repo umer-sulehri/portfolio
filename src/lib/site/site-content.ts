@@ -11,7 +11,7 @@ import type { Profile, SectionSetting } from "@/types/cms";
 export const HOME_SECTIONS = ["threads", "flagship", "work", "experience", "venture", "skills", "community", "testimonials", "education", "contact"] as const;
 export type HomeKey = (typeof HOME_SECTIONS)[number];
 
-export const PAGE_HEADINGS = ["work", "events", "gallery", "speaking", "about", "story", "principles", "history", "outside", "education", "contact", "timeline", "achievements", "media", "blog"] as const;
+export const PAGE_HEADINGS = ["work", "events", "gallery", "speaking", "about", "who", "story", "principles", "history", "outside", "education", "contact", "timeline", "achievements", "media", "blog"] as const;
 export type PageKey = (typeof PAGE_HEADINGS)[number];
 
 export type Heading = { urdu: string; title: string; note: string };
@@ -29,6 +29,9 @@ export type Look = {
 };
 
 export type SiteContent = {
+  /** The short name people type into a search engine. */
+  knownAs: string;
+  googleVerification: string;
   nameUrdu: string;
   remoteNote: string;
   workButton: string;
@@ -67,6 +70,7 @@ const PAGE_DEFAULTS: Record<PageKey, Heading> = {
   gallery: h("یادیں", "From the workshops", "Build with AI sessions and AI Seekho Builder's Day, organised with GDG Cloud Lahore in 2026."),
   speaking: h("گفتگو", "Talks and sessions"),
   about: h("تعارف", "Close to the code, accountable for delivery"),
+  who: h("", "Who is Umer Sulehri?", "Umer Sulehri, full name Muhammad Umer Sulehri, is a software engineer and project manager from Lahore, Pakistan. Umer is Project Manager at DevOnSite, after working there as a full-stack developer, and the founder of Unova, a digital agency. Most of the projects here use Laravel, React and Next.js. Umer also helps organise developer events with GDG Cloud Lahore, and was Event Management Head for DevFest Lahore 2026."),
   story: h("کہانی", "How I got here"),
   principles: h("اصول", "How I run projects"),
   history: h("سفر", "Full history"),
@@ -85,6 +89,8 @@ const ABOUT_PHOTOS: Record<string, SitePhoto["about"]> = {
 };
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
+  knownAs: "Umer Sulehri",
+  googleVerification: "",
   nameUrdu: presentation.nameUrdu,
   remoteNote: presentation.remoteNote,
   workButton: "See my work",
@@ -115,6 +121,12 @@ const heading = (raw: unknown, d: Heading): Heading => {
   const r = obj(raw);
   return { urdu: text(r.urdu, d.urdu, 60), title: required(r.title, d.title, 160), note: text(r.note, d.note) };
 };
+/** Accepts the bare code or the whole <meta> tag that Google Search Console gives. */
+const verification = (v: unknown): string => {
+  if (typeof v !== "string") return "";
+  const code = v.match(/content=["']([^"']+)["']/)?.[1] ?? v.trim();
+  return /^[\w-]{20,100}$/.test(code) ? code : "";
+};
 const size = (v: unknown): number => (typeof v === "number" && v > 0 && v < 20000 ? Math.round(v) : 0);
 
 /** Accepts anything and always returns a complete, safe record: used on save and on read. */
@@ -131,6 +143,8 @@ export function normalizeSiteContent(input: unknown): SiteContent {
   }).filter((s, i, all) => all.findIndex((x) => x.key === s.key) === i);
 
   return {
+    knownAs: required(r.knownAs, d.knownAs, 80),
+    googleVerification: verification(r.googleVerification),
     nameUrdu: text(r.nameUrdu, d.nameUrdu, 80),
     remoteNote: text(r.remoteNote, d.remoteNote, 160),
     workButton: required(r.workButton, d.workButton, 40),

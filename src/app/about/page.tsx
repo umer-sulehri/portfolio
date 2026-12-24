@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { pageMeta, personGraph } from "@/lib/site/seo";
 import { PublicPageShell, loadPublicContext } from "@/components/public/PublicPageShell";
 import { AboutView } from "@/components/site/AboutView";
 
@@ -6,18 +8,21 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { bundle } = await loadPublicContext();
-  const seo = bundle.seoPages.find((s) => s.route_path === "/about");
-  return {
-    title: seo?.page_title ? { absolute: seo.page_title } : "About",
-    alternates: { canonical: "/about" },
-    description: seo?.meta_description || bundle.profile.about_intro,
-  };
+  return pageMeta(bundle, "/about", {
+    title: "About Umer Sulehri",
+    description: bundle.profile.about_intro,
+  });
 }
 
 export default async function AboutPage() {
   return (
     <PublicPageShell>
-      {({ bundle }) => <AboutView bundle={bundle} />}
+      {({ bundle }) => (
+        <>
+          <JsonLd data={personGraph(bundle, "/about")} />
+          <AboutView bundle={bundle} />
+        </>
+      )}
     </PublicPageShell>
   );
 }

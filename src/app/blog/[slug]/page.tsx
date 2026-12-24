@@ -15,10 +15,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getRecordByField<BlogPost>("blog_posts", "slug", slug);
-  if (!post) return { title: "Article Not Found" };
+  const { previewMode } = await loadPublicContext();
+  if (!post || (!previewMode && post.status !== "published")) return { title: "Article Not Found" };
   return {
     title: post.seo_title || post.title,
     description: post.seo_description || post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       title: post.seo_title || post.title,
       description: post.seo_description || post.excerpt,

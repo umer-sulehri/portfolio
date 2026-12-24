@@ -208,10 +208,10 @@ export function MediaShowcaseSection({
         ) : (
           <div className="border hairline-border bg-[var(--surface)]/40 p-10 text-center space-y-2">
             <p className="font-display text-2xl text-[var(--ink)]">
-              Media Archive Ready
+              Nothing here yet
             </p>
             <p className="text-sm text-[var(--muted)] max-w-lg mx-auto">
-              Upload photographs, event coverage, and product demo videos or link YouTube/Vimeo recordings via Admin → Media Library.
+              Photos and videos will appear here soon.
             </p>
           </div>
         )}

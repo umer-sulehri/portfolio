@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { pageSection } from "@/lib/site/site-content";
-import { PublicPageShell } from "@/components/public/PublicPageShell";
+import { pageMeta } from "@/lib/site/seo";
+import { PublicPageShell, loadPublicContext } from "@/components/public/PublicPageShell";
 import { TimelineSection } from "@/components/public/TimelineSection";
 import { AchievementsSection } from "@/components/public/AchievementsEducationSection";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Journey & Timeline",
-  description:
-    "Career journey, education, engineering progression, entrepreneurship, and community milestones.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { bundle } = await loadPublicContext();
+  return pageMeta(bundle, "/timeline", {
+    title: "Career timeline",
+    description: "Career, education and community milestones.",
+  });
+}
 
 export default async function TimelinePage() {
   return (

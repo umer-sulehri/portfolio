@@ -16,10 +16,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const evt = await getRecordByField<EventItem>("events", "slug", slug);
-  if (!evt) return { title: "Event Not Found" };
+  const { previewMode } = await loadPublicContext();
+  if (!evt || (!previewMode && evt.status !== "published")) return { title: "Event Not Found" };
   return {
     title: evt.seo_title || evt.title,
     description: evt.seo_description || evt.description,
+    alternates: { canonical: `/events/${evt.slug}` },
+    openGraph: {
+      title: evt.seo_title || evt.title,
+      description: evt.seo_description || evt.description,
+      images: [evt.cover_image_url || "/opengraph-image"],
+    },
   };
 }
 

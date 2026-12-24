@@ -35,7 +35,18 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
         </div>
       </header>
 
-      <section className="ss-section" style={{ paddingTop: "1rem" }} aria-labelledby="story-title">
+      {pages.who.note ? (
+        <section className="ss-section" style={{ paddingTop: "1rem" }} aria-labelledby="who-title">
+          <div className="ss-wrap ss-two">
+            <SectionHead urdu={pages.who.urdu} id="who-title" title={pages.who.title} />
+            <Reveal className="ss-prose">
+              <p>{pages.who.note}</p>
+            </Reveal>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="ss-section" style={pages.who.note ? undefined : { paddingTop: "1rem" }} aria-labelledby="story-title">
         <div className="ss-wrap ss-two">
           <div className="ss-story-side">
             <SectionHead urdu={pages.story.urdu} id="story-title" title={pages.story.title} note={pages.story.note} />

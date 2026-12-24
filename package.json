@@ -9,7 +9,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:seed": "node --experimental-strip-types scripts/seed.ts",
-    "admin:setup": "node --experimental-strip-types scripts/setup-admin.ts"
+    "admin:setup": "node --experimental-strip-types scripts/setup-admin.ts",
+    "admin:password": "node scripts/reset-admin-password.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

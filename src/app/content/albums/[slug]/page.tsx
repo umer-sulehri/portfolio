@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -6,6 +7,19 @@ import { getAlbumWithMedia } from "@/lib/db/repository";
 import { MediaShowcaseSection } from "@/components/public/MediaShowcaseSection";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const { previewMode } = await loadPublicContext();
+  const result = await getAlbumWithMedia(slug, previewMode);
+  if (!result) return { title: "Album Not Found" };
+  return {
+    title: result.album.title,
+    description: result.album.description,
+    alternates: { canonical: `/content/albums/${slug}` },
+    ...(result.items.length ? {} : { robots: { index: false, follow: true } }),
+  };
+}
 
 export default async function AlbumDetailPage({
   params,
