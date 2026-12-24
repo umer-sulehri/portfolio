@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "./SiteImage";
 import { ARCH, archPath, starPath } from "./geometry";
 
 const CELL = 40;

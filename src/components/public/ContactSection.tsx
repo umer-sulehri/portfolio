@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import { Urdu } from "@/components/site/Urdu";
+import type { Heading } from "@/lib/site/site-content";
 import type {
   Profile,
-  SectionSetting,
   SiteSettings,
   SocialLink,
 } from "@/types/cms";
@@ -14,12 +14,12 @@ export function ContactSection({
   profile,
   site,
   socials,
-  section,
+  heading,
 }: {
   profile: Profile;
   site: SiteSettings;
   socials: SocialLink[];
-  section?: SectionSetting;
+  heading: Heading;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -77,9 +77,9 @@ export function ContactSection({
       className="ss-page-head"
     >
       <div className="editorial-container">
-        <Urdu className="ss-page-urdu">رابطہ</Urdu>
-        <h1 className="ss-display">Tell me what you are building</h1>
-        {section?.description ? <p className="ss-lead">{section.description}</p> : null}
+        <Urdu className="ss-page-urdu">{heading.urdu}</Urdu>
+        <h1 className="ss-display">{heading.title}</h1>
+        {heading.note ? <p className="ss-lead">{heading.note}</p> : null}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mt-12">
           <div className="lg:col-span-5 space-y-6">

@@ -1,9 +1,9 @@
-import Image from "next/image";
+import Image from "./SiteImage";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { PublicBundle } from "@/lib/db/repository";
-import { communityGallery, type GalleryPhoto } from "@/content/gallery";
-import { presentation } from "@/content/presentation";
+import type { GalleryPhoto } from "@/content/gallery";
+import { getSiteContent } from "@/lib/site/site-content";
 import { experiencePeriod, isTraining } from "@/lib/site/helpers";
 import { Mihrab } from "./Mihrab";
 import { Reveal } from "./Reveal";
@@ -15,8 +15,9 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
   const exp = experiences.filter((e) => e.status === "published").sort((a, b) => a.sort_order - b.sort_order);
   const principles = profile.about_blocks.filter((b) => b.isEnabled);
   const certs = certifications.filter((c) => c.status === "published").sort((a, b) => a.sort_order - b.sort_order);
-  const workshop = communityGallery.find((p) => p.src.includes("build-with-ai-4"));
-  const auditorium = communityGallery.find((p) => p.src.includes("ai-seekho"));
+  const { pages, glance, gallery } = getSiteContent(profile);
+  const workshop = gallery.find((p) => p.about === "story");
+  const auditorium = gallery.find((p) => p.about === "outside");
   const degrees = education.filter((e) => e.status === "published");
 
   return (
@@ -25,8 +26,8 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
         <div className="ss-wrap">
           <div className="ss-about-grid">
             <div>
-              <Urdu className="ss-page-urdu">تعارف</Urdu>
-              <h1 className="ss-display">Close to the code, accountable for delivery</h1>
+              <Urdu className="ss-page-urdu">{pages.about.urdu}</Urdu>
+              <h1 className="ss-display">{pages.about.title}</h1>
               <p className="ss-lead">{profile.about_intro}</p>
             </div>
             <Mihrab src={profile.profile_image_url || "/images/umer-portrait.png"} alt={`Portrait of ${profile.full_name}`} id="about-arch" priority sizes="(max-width: 899px) 90vw, 384px" />
@@ -37,7 +38,7 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
       <section className="ss-section" style={{ paddingTop: "1rem" }} aria-labelledby="story-title">
         <div className="ss-wrap ss-two">
           <div className="ss-story-side">
-            <SectionHead urdu="کہانی" id="story-title" title="How I got here" />
+            <SectionHead urdu={pages.story.urdu} id="story-title" title={pages.story.title} note={pages.story.note} />
             {workshop ? <Photo photo={workshop} sizes="(max-width: 899px) 92vw, 420px" /> : null}
           </div>
           <Reveal className="ss-prose">
@@ -45,7 +46,7 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
               <p key={para.slice(0, 32)}>{para}</p>
             ))}
             <dl className="ss-dl ss-glance">
-              {presentation.glance.map((g) => (
+              {glance.map((g) => (
                 <div key={g.label}>
                   <dt>{g.label}</dt>
                   <dd>{g.value}</dd>
@@ -59,7 +60,7 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
       {principles.length ? (
         <section className="ss-section ss-band" aria-labelledby="principles-title">
           <div className="ss-wrap">
-            <SectionHead urdu="اصول" id="principles-title" title="How I run projects" note={profile.about_philosophy} />
+            <SectionHead urdu={pages.principles.urdu} id="principles-title" title={pages.principles.title} note={pages.principles.note || profile.about_philosophy} />
             <div className="ss-principles">
               {principles.map((p, i) => (
                 <Reveal className="ss-principle" key={p.id} delay={i * 80}>
@@ -74,7 +75,7 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
 
       <section className="ss-section" aria-labelledby="exp-title">
         <div className="ss-wrap">
-          <SectionHead urdu="سفر" id="exp-title" title="Full history" />
+          <SectionHead urdu={pages.history.urdu} id="exp-title" title={pages.history.title} note={pages.history.note} />
           <ul className="ss-index">
             {exp.map((e) => (
               <li key={e.id}>
@@ -98,10 +99,10 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
         <section className="ss-section" aria-labelledby="outside-title">
           <div className="ss-wrap">
             <SectionHead
-              urdu="برادری"
+              urdu={pages.outside.urdu}
               id="outside-title"
-              title="Outside client work"
-              note="I help organise developer events with GDG Cloud Lahore: volunteers, check-in and everything that has to go right on the day."
+              title={pages.outside.title}
+              note={pages.outside.note}
               aside={
                 <Link className="ss-link" href="/events">
                   Events and photos <ArrowRight size={14} aria-hidden="true" />
@@ -115,7 +116,7 @@ export function AboutView({ bundle }: { bundle: PublicBundle }) {
 
       <section className="ss-section" aria-labelledby="edu-title">
         <div className="ss-wrap">
-          <SectionHead urdu="تعلیم" id="edu-title" title="Education" />
+          <SectionHead urdu={pages.education.urdu} id="edu-title" title={pages.education.title} note={pages.education.note} />
           <ul className="ss-index">
             {degrees.map((d) => (
               <li key={d.id}>

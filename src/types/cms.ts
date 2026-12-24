@@ -70,6 +70,8 @@ export interface HeroSettings {
   primaryCtaUrl: string;
   secondaryCtaLabel: string;
   secondaryCtaUrl: string;
+  /** Saved from /admin/site; read it through getSiteContent(). */
+  site?: unknown;
 }
 
 export interface PositioningPillar {

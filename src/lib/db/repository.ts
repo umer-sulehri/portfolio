@@ -268,6 +268,23 @@ export async function getRecordByField<T>(
   return row ? hydrateRow<T>(table, row) : null;
 }
 
+/** Forms send "" for an empty link or date; Postgres only accepts null there. */
+function emptyToNull(record: Record<string, unknown>): void {
+  for (const [key, value] of Object.entries(record)) {
+    if (value === "" && /_(id|at)$/.test(key)) record[key] = null;
+  }
+}
+
+/** A readable, unique address from whatever names the record. */
+function autoSlug(record: Record<string, unknown>): string {
+  const base = [record.title, record.name, [record.position, record.organization].filter(Boolean).join(" ")].find(
+    (x) => typeof x === "string" && x.trim()
+  );
+  const id = String(record.id).slice(0, 6);
+  const slug = slugify(String(base ?? ""));
+  return slug ? `${slug}-${id}` : id;
+}
+
 export async function createRecord<T>(
   table: string,
   payload: Record<string, unknown>
@@ -280,9 +297,8 @@ export async function createRecord<T>(
   if (!record.id) {
     record.id = crypto.randomUUID();
   }
-  if (meta.hasSlug && !record.slug && typeof record.title === "string") {
-    record.slug = `${slugify(record.title)}-${String(record.id).slice(0, 6)}`;
-  }
+  emptyToNull(record);
+  if (meta.hasSlug && !record.slug) record.slug = autoSlug(record);
   if (meta.hasCreatedAt && !record.created_at) {
     record.created_at = now;
   }
@@ -327,6 +343,9 @@ export async function updateRecord<T>(
   const updates: Record<string, unknown> = { ...patch };
   delete updates.id;
   delete updates.created_at;
+  emptyToNull(updates);
+  // A cleared address would break the item's page: keep the one it has.
+  if (meta.hasSlug && updates.slug === "") delete updates.slug;
 
   if (meta.hasUpdatedAt) {
     updates.updated_at = new Date().toISOString();
@@ -506,10 +525,13 @@ function refreshPublicBundle(): Promise<PublicBundle> {
   return pending;
 }
 
-export async function getPublicPortfolioBundle(includeDrafts = false): Promise<PublicBundle> {
-  if (includeDrafts) return queryPortfolioBundle(true);
+/** `live` skips the shared copy: used for the signed-in owner. */
+export async function getPublicPortfolioBundle(includeDrafts = false, live = false): Promise<PublicBundle> {
+  if (includeDrafts || live) return queryPortfolioBundle(includeDrafts);
   const cached = bundleCache.value;
   if (!cached) return refreshPublicBundle();
+  // Serverless copies can sleep for hours: a very old one waits for fresh content instead of showing old text.
+  if (Date.now() - cached.at > BUNDLE_TTL * 5) return refreshPublicBundle().catch(() => cached.bundle);
   if (Date.now() - cached.at > BUNDLE_TTL) {
     refreshPublicBundle().catch((err) => console.error("Public content refresh failed, serving the last copy:", err));
   }

@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { publicEmail } from "@/lib/site/helpers";
 import { resolveCvUrl } from "@/lib/site/cv";
+import { getSiteContent, lookCss } from "@/lib/site/site-content";
 
 export interface PublicContext {
   bundle: PublicBundle;
@@ -19,7 +20,9 @@ export const loadPublicContext = cache(async (): Promise<{
   previewMode: boolean;
 }> => {
   const previewMode = await isPreviewModeActive();
-  const bundle = await getPublicPortfolioBundle(previewMode);
+  // The signed-in owner always reads live, so a change saved in the admin shows on the next page load.
+  const owner = previewMode || Boolean(await getCurrentAdmin());
+  const bundle = await getPublicPortfolioBundle(previewMode, owner);
   return { bundle, previewMode };
 });
 
@@ -47,10 +50,12 @@ export async function PublicPageShell({
 
   const cvUrl = resolveCvUrl(bundle);
   const email = publicEmail(bundle);
+  const css = lookCss(getSiteContent(bundle.profile).look);
   const role = bundle.profile.headline.length <= 32 ? bundle.profile.headline : "Portfolio";
 
   return (
     <div className="ss" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      {css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}
       <a href="#main-content" className="ss-skip">
         Skip to content
       </a>

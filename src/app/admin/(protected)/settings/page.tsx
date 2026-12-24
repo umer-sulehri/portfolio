@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Check, Save, Upload } from "lucide-react";
+import { uploadMedia } from "@/lib/admin/upload";
 import type { SiteSettings } from "@/types/cms";
 
 export default function AdminSettingsPage() {
@@ -17,15 +18,13 @@ export default function AdminSettingsPage() {
       });
   }, []);
 
-  const uploadAsset = async (field: "logo_image_url" | "favicon_url", file: File) => {
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("category", "Branding");
-    const res = await fetch("/api/admin/media/upload", { method: "POST", body: fd });
-    const data = await res.json();
-    if (res.ok && data.items?.[0] && site) {
-      setSite({ ...site, [field]: data.items[0].public_url });
-      setToast("Asset uploaded.");
+  const uploadAsset = async (field: "favicon_url", file: File) => {
+    const { items, errors } = await uploadMedia([file], { category: "Branding" });
+    if (items[0] && site) {
+      setSite({ ...site, [field]: items[0].public_url });
+      setToast("Uploaded. Save to keep it.");
+    } else {
+      setToast(errors.join("; "));
     }
   };
 
@@ -86,16 +85,6 @@ export default function AdminSettingsPage() {
             className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
           />
         </div>
-        <div className="space-y-1.5">
-          <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-            Logo Text
-          </label>
-          <input
-            value={site.logo_text}
-            onChange={(e) => setSite({ ...site, logo_text: e.target.value })}
-            className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-          />
-        </div>
         <div className="space-y-1.5 md:col-span-2">
           <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
             Site Tagline
@@ -105,30 +94,6 @@ export default function AdminSettingsPage() {
             onChange={(e) => setSite({ ...site, site_tagline: e.target.value })}
             className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
           />
-        </div>
-        <div className="space-y-1.5">
-          <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-            Logo Image URL
-          </label>
-          <div className="flex gap-2">
-            <input
-              value={site.logo_image_url}
-              onChange={(e) => setSite({ ...site, logo_image_url: e.target.value })}
-              className="flex-1 bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            />
-            <label className="inline-flex items-center gap-1 px-3 py-2 border border-[#262626] text-xs cursor-pointer">
-              <Upload className="w-3.5 h-3.5" />
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) uploadAsset("logo_image_url", f);
-                }}
-              />
-            </label>
-          </div>
         </div>
         <div className="space-y-1.5">
           <label className="block font-mono-label text-[10px] text-[#A3A3A3]">

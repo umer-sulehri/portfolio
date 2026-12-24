@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { Check, Plus, Save, Trash2, Upload } from "lucide-react";
-import type { AboutBlock, HeroSettings, PositioningPillar, Profile } from "@/types/cms";
+import { LinesTextarea } from "@/components/admin/LinesTextarea";
+import { uploadMedia } from "@/lib/admin/upload";
+import type { AboutBlock, PositioningPillar, Profile } from "@/types/cms";
 
 export default function AdminProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -24,16 +26,12 @@ export default function AdminProfilePage() {
   };
 
   const handleImageUpload = async (file: File) => {
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("category", "Profile");
-    const res = await fetch("/api/admin/media/upload", { method: "POST", body: fd });
-    const data = await res.json();
-    if (res.ok && data.items?.[0] && profile) {
-      setProfile({ ...profile, profile_image_url: data.items[0].public_url });
-      notify("Profile image uploaded.");
+    const { items, errors } = await uploadMedia([file], { category: "Profile" });
+    if (items[0] && profile) {
+      setProfile({ ...profile, profile_image_url: items[0].public_url });
+      notify("Photo uploaded. Save to keep it.");
     } else {
-      setError(data.error || "Upload failed");
+      setError(errors.join("; "));
     }
   };
 
@@ -65,7 +63,6 @@ export default function AdminProfilePage() {
     );
   }
 
-  const hs: HeroSettings = profile.hero_settings || ({} as HeroSettings);
   const positioningPillars = (profile.positioning_pillars || []).map((pillar) => ({
     ...pillar,
     highlights: Array.isArray(pillar.highlights)
@@ -74,10 +71,6 @@ export default function AdminProfilePage() {
       ? ((pillar as unknown as { highlights: string }).highlights).split("\n").filter(Boolean)
       : [],
   }));
-
-  const updateHero = (patch: Partial<HeroSettings>) => {
-    setProfile({ ...profile, hero_settings: { ...hs, ...patch } });
-  };
 
   const updatePillar = (idx: number, patch: Partial<PositioningPillar>) => {
     const next = [...(profile.positioning_pillars || [])];
@@ -159,26 +152,6 @@ export default function AdminProfilePage() {
               className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
             />
           </div>
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Subheadline / Roles Strip
-            </label>
-            <input
-              value={profile.subheadline}
-              onChange={(e) => setProfile({ ...profile, subheadline: e.target.value })}
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Tagline
-            </label>
-            <input
-              value={profile.tagline}
-              onChange={(e) => setProfile({ ...profile, tagline: e.target.value })}
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            />
-          </div>
           <div className="space-y-1.5 md:col-span-2">
             <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
               Short Introduction
@@ -253,163 +226,12 @@ export default function AdminProfilePage() {
         </div>
       </section>
 
-      {/* Hero Layout & Controls */}
-      <section className="border border-[#262626] bg-[#111111] p-6 space-y-5">
-        <h2 className="font-display text-2xl">Hero Layout, CTAs & Element Visibility</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Hero Layout
-            </label>
-            <select
-              value={hs.layout}
-              onChange={(e) =>
-                updateHero({ layout: e.target.value as HeroSettings["layout"] })
-              }
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            >
-              <option value="editorial-split">Editorial Split</option>
-              <option value="centered-monolith">Centered Monolith</option>
-              <option value="asymmetric-statement">Asymmetric Statement</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Image Position
-            </label>
-            <select
-              value={hs.imagePosition}
-              onChange={(e) =>
-                updateHero({
-                  imagePosition: e.target.value as HeroSettings["imagePosition"],
-                })
-              }
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            >
-              <option value="right">Right</option>
-              <option value="left">Left</option>
-              <option value="hidden">Hidden</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Background Style
-            </label>
-            <select
-              value={hs.backgroundStyle}
-              onChange={(e) =>
-                updateHero({
-                  backgroundStyle: e.target.value as HeroSettings["backgroundStyle"],
-                })
-              }
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            >
-              <option value="editorial-lines">Editorial Lines</option>
-              <option value="obsidian-grid">Obsidian Grid</option>
-              <option value="subtle-radial">Subtle Accent Radial</option>
-              <option value="pure-noir">Pure Solid</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Headline Scale
-            </label>
-            <select
-              value={hs.headlineSize}
-              onChange={(e) =>
-                updateHero({
-                  headlineSize: e.target.value as HeroSettings["headlineSize"],
-                })
-              }
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            >
-              <option value="display">Editorial Display</option>
-              <option value="large">Large</option>
-              <option value="standard">Standard</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Primary CTA Label
-            </label>
-            <input
-              value={hs.primaryCtaLabel}
-              onChange={(e) => updateHero({ primaryCtaLabel: e.target.value })}
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Primary CTA URL
-            </label>
-            <input
-              value={hs.primaryCtaUrl}
-              onChange={(e) => updateHero({ primaryCtaUrl: e.target.value })}
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Secondary CTA Label
-            </label>
-            <input
-              value={hs.secondaryCtaLabel}
-              onChange={(e) => updateHero({ secondaryCtaLabel: e.target.value })}
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-              Secondary CTA URL
-            </label>
-            <input
-              value={hs.secondaryCtaUrl}
-              onChange={(e) => updateHero({ secondaryCtaUrl: e.target.value })}
-              className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-sm"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {(
-            [
-              ["showProfileImage", "Show Profile Image"],
-              ["showAvailability", "Show Availability"],
-              ["showLocation", "Show Location"],
-              ["showPillars", "Show 3 Pillars"],
-              ["showPrimaryCta", "Show Primary CTA"],
-              ["showSecondaryCta", "Show Secondary CTA"],
-              ["showResumeCta", "Show Resume Button"],
-              ["showSocials", "Show Social Links"],
-            ] as const
-          ).map(([key, label]) => (
-            <label
-              key={key}
-              className="flex items-center gap-2 border border-[#262626] bg-[#171717] px-3 py-2.5 text-xs"
-            >
-              <input
-                type="checkbox"
-                checked={Boolean(hs[key])}
-                onChange={(e) => updateHero({ [key]: e.target.checked })}
-                className="accent-[#315EAA]"
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-        </div>
-      </section>
-
       {/* Three Pillars */}
       <section className="border border-[#262626] bg-[#111111] p-6 space-y-5">
-        <h2 className="font-display text-2xl">Three Core Identity Pillars</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {positioningPillars.map((pillar, idx) => (
+        <h2 className="font-display text-2xl">Engineering and Delivery Threads</h2>
+        <p className="text-xs text-[#A3A3A3]">The two columns under the homepage intro. Leave the points empty to show the ones from your matching role.</p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {positioningPillars.slice(0, 2).map((pillar, idx) => (
             <div key={pillar.key} className="border border-[#262626] bg-[#171717] p-4 space-y-3">
               <input
                 value={pillar.title}
@@ -422,17 +244,10 @@ export default function AdminProfilePage() {
                 onChange={(e) => updatePillar(idx, { description: e.target.value })}
                 className="w-full bg-[#111111] border border-[#262626] px-3 py-2 text-xs"
               />
-              <textarea
+              <LinesTextarea
                 rows={3}
-                value={(Array.isArray(pillar.highlights) ? pillar.highlights : []).join("\n")}
-                onChange={(e) =>
-                  updatePillar(idx, {
-                    highlights: e.target.value
-                      .split("\n")
-                      .map((x) => x.trim())
-                      .filter(Boolean),
-                  })
-                }
+                value={Array.isArray(pillar.highlights) ? pillar.highlights : []}
+                onChange={(highlights) => updatePillar(idx, { highlights })}
                 placeholder="One highlight per line"
                 className="w-full bg-[#111111] border border-[#262626] px-3 py-2 text-xs"
               />
@@ -502,32 +317,6 @@ export default function AdminProfilePage() {
                 value={profile.about_philosophy}
                 onChange={(e) =>
                   setProfile({ ...profile, about_philosophy: e.target.value })
-                }
-                className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-xs"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-                Personal Mission
-              </label>
-              <textarea
-                rows={3}
-                value={profile.about_mission}
-                onChange={(e) =>
-                  setProfile({ ...profile, about_mission: e.target.value })
-                }
-                className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-xs"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-                Future Vision
-              </label>
-              <textarea
-                rows={3}
-                value={profile.about_vision}
-                onChange={(e) =>
-                  setProfile({ ...profile, about_vision: e.target.value })
                 }
                 className="w-full bg-[#171717] border border-[#262626] px-3 py-2 text-xs"
               />

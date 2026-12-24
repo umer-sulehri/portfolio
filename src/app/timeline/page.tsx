@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSection } from "@/lib/site/site-content";
 import { PublicPageShell } from "@/components/public/PublicPageShell";
 import { TimelineSection } from "@/components/public/TimelineSection";
 import { AchievementsSection } from "@/components/public/AchievementsEducationSection";
@@ -19,12 +20,12 @@ export default async function TimelinePage() {
           <TimelineSection
             events={bundle.timeline}
             projects={bundle.projects}
-            section={bundle.sections.find((s) => s.section_key === "timeline")}
+            section={pageSection(bundle, "timeline")}
             showFilter={true}
           />
           <AchievementsSection
             achievements={bundle.achievements}
-            section={bundle.sections.find((s) => s.section_key === "achievements")}
+            section={pageSection(bundle, "achievements")}
           />
         </main>
       )}

@@ -1,20 +1,13 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-/** The CMS theme picker offers these families. Public pages use the self-hosted fonts in the root layout. */
+/** The admin uses the site's self-hosted fonts, so it never waits for an outside server. */
+const fonts = {
+  "--font-display": "var(--ss-font-display), system-ui, sans-serif",
+  "--font-sans": "var(--ss-font-sans), system-ui, sans-serif",
+  "--font-mono": "var(--ss-font-mono), ui-monospace, monospace",
+  fontFamily: "var(--ss-font-sans), system-ui, sans-serif",
+} as CSSProperties;
+
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossOrigin="anonymous"
-      />
-      <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-      {children}
-    </>
-  );
+  return <div style={fonts}>{children}</div>;
 }

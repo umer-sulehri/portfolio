@@ -356,6 +356,15 @@ export async function PATCH(
     }
   }
 
+  // Site content is saved on its own screen: an older copy in the profile form must not overwrite it.
+  if (entity === "profiles" && clean.hero_settings && typeof clean.hero_settings === "object") {
+    const existing = await getRecordById<{ hero_settings?: { site?: unknown } }>(entity, id);
+    const next = { ...(clean.hero_settings as Record<string, unknown>) };
+    delete next.site;
+    if (existing?.hero_settings?.site) next.site = existing.hero_settings.site;
+    clean.hero_settings = next;
+  }
+
   if (
     (entity === "projects" || entity === "blog_posts") &&
     clean.status === "published"

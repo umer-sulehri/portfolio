@@ -32,9 +32,9 @@ export default async function AdminDashboardPage() {
 
   const quickActions = [
     { label: "Add Project", href: "/admin/projects", icon: Plus },
-    { label: "Edit Homepage Sections", href: "/admin/sections", icon: Layers },
+    { label: "Edit Homepage", href: "/admin/site", icon: Layers },
     { label: "Upload Media", href: "/admin/media", icon: ImageIcon },
-    { label: "Theme & Appearance", href: "/admin/theme", icon: Palette },
+    { label: "Colours", href: "/admin/site?tab=look", icon: Palette },
   ];
 
   return (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSection } from "@/lib/site/site-content";
 import { PublicPageShell } from "@/components/public/PublicPageShell";
 import { BlogSection } from "@/components/public/BlogSection";
 
@@ -17,7 +18,7 @@ export default async function BlogPage() {
         <main id="main-content">
           <BlogSection
             posts={bundle.blogPosts}
-            section={bundle.sections.find((s) => s.section_key === "blog")}
+            section={pageSection(bundle, "blog")}
           />
         </main>
       )}

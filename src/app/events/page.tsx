@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Gallery } from "@/components/site/Gallery";
 import { SectionHead } from "@/components/site/SectionHead";
-import { communityGallery } from "@/content/gallery";
+import { getSiteContent } from "@/lib/site/site-content";
 import { Urdu } from "@/components/site/Urdu";
 import { PublicPageShell, loadPublicContext } from "@/components/public/PublicPageShell";
 
@@ -26,15 +26,17 @@ export default async function EventsPage() {
         const events = bundle.events
           .filter((e) => e.status === "published" || previewMode)
           .sort((a, b) => a.sort_order - b.sort_order);
+        const { pages, gallery } = getSiteContent(bundle.profile);
+        const talks = bundle.speaking
+          .filter((t) => t.status === "published" || previewMode)
+          .sort((a, b) => a.sort_order - b.sort_order);
         return (
           <main id="main-content">
             <header className="ss-page-head">
               <div className="ss-wrap">
-                <Urdu className="ss-page-urdu">برادری</Urdu>
-                <h1 className="ss-display">Building the Lahore developer community</h1>
-                <p className="ss-lead">
-                  Outside client work I help organise developer events in Lahore, mostly on logistics and event-day operations.
-                </p>
+                <Urdu className="ss-page-urdu">{pages.events.urdu}</Urdu>
+                <h1 className="ss-display">{pages.events.title}</h1>
+                {pages.events.note ? <p className="ss-lead">{pages.events.note}</p> : null}
               </div>
             </header>
             <section className="ss-wrap" style={{ paddingBottom: "var(--ss-section)" }} aria-label="Community records">
@@ -58,10 +60,29 @@ export default async function EventsPage() {
                 ))}
               </div>
             </section>
-            <section className="ss-wrap" style={{ paddingBottom: "var(--ss-section)" }} aria-labelledby="gallery-title">
-              <SectionHead urdu="یادیں" id="gallery-title" title="From the workshops" note="Build with AI sessions and AI Seekho Builder's Day, organised with GDG Cloud Lahore in 2026." />
-              <Gallery photos={communityGallery} />
-            </section>
+            {talks.length ? (
+              <section className="ss-wrap" style={{ paddingBottom: "var(--ss-section)" }} aria-labelledby="talks-title">
+                <SectionHead urdu={pages.speaking.urdu} id="talks-title" title={pages.speaking.title} note={pages.speaking.note} />
+                <ul className="ss-index">
+                  {talks.map((t) => {
+                    const link = t.video_url || t.slides_url || t.event_url;
+                    return (
+                      <li key={t.id}>
+                        <div className="ss-index-item">
+                          <span className="ss-muted">{t.display_date}</span>
+                          <h3 className="ss-h3">{link ? <a href={link} target="_blank" rel="noreferrer">{t.title}</a> : t.title}</h3>
+                          <p>{[t.role, t.event_name, t.location].filter(Boolean).join(" · ")}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+            {gallery.length ? <section className="ss-wrap" style={{ paddingBottom: "var(--ss-section)" }} aria-labelledby="gallery-title">
+              <SectionHead urdu={pages.gallery.urdu} id="gallery-title" title={pages.gallery.title} note={pages.gallery.note} />
+              <Gallery photos={gallery} />
+            </section> : null}
           </main>
         );
       }}

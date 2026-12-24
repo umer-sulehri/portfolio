@@ -19,6 +19,8 @@ type Props = {
   remoteNote: string;
   portrait: string;
   cvUrl: string | null;
+  workButton: string;
+  cvButton: string;
   now: { position: string; organization: string } | null;
   stack: string[];
 };
@@ -39,7 +41,7 @@ function useLocalTime(timeZone: string) {
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 export function SpecHero(props: Props) {
-  const { name, nameUrdu, headline, bio, location, timezone, timezoneLabel, remoteNote, portrait, cvUrl, now, stack } = props;
+  const { name, nameUrdu, headline, bio, location, timezone, timezoneLabel, remoteNote, portrait, cvUrl, workButton, cvButton, now, stack } = props;
   const sectionRef = useRef<HTMLElement>(null);
   const time = useLocalTime(timezone);
 
@@ -86,11 +88,11 @@ export function SpecHero(props: Props) {
             </p>
             <div className="ss-ctas ss-in" style={delay(1050)}>
               <Link className="ss-btn ss-btn-primary" href="/work">
-                See my work <ArrowRight size={16} aria-hidden="true" />
+                {workButton} <ArrowRight size={16} aria-hidden="true" />
               </Link>
               {cvUrl ? (
                 <a className="ss-btn ss-btn-ghost" href={cvUrl} download>
-                  Download CV <ArrowDown size={16} aria-hidden="true" />
+                  {cvButton} <ArrowDown size={16} aria-hidden="true" />
                 </a>
               ) : null}
             </div>

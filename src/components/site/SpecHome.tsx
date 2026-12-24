@@ -1,11 +1,12 @@
-import Image from "next/image";
+import Image from "./SiteImage";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { PublicBundle } from "@/lib/db/repository";
 import type { Experience } from "@/types/cms";
-import { communityGallery } from "@/content/gallery";
-import { presentation } from "@/content/presentation";
-import { experiencePeriod, hostOf, isTraining, projectCover, socialUrl } from "@/lib/site/helpers";
+import { presentation as defaults } from "@/content/presentation";
+import { getSiteContent, type HomeKey } from "@/lib/site/site-content";
+import { experiencePeriod, hostOf, isInProgress, isTraining, projectCover, socialUrl } from "@/lib/site/helpers";
 import { Reveal } from "./Reveal";
 import { SectionHead } from "./SectionHead";
 import { WorkStack } from "./WorkStack";
@@ -20,17 +21,20 @@ import { CopyEmail } from "./CopyEmail";
 export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl: string | null; email: string }) {
   const { profile, projects, experiences, skills, skillCategories, events, education, certifications } = bundle;
 
+  const content = getSiteContent(profile);
+  const head = Object.fromEntries(content.home.map((x) => [x.key, x])) as Record<HomeKey, (typeof content.home)[number]>;
+
   const published = projects.filter((p) => p.status === "published");
-  const flagship = published.find((p) => p.slug === presentation.flagshipSlug);
-  const venture = published.find((p) => p.slug === presentation.ventureSlug);
+  const flagship = published.find((p) => p.slug === content.flagshipSlug);
+  const venture = published.find((p) => p.slug === content.ventureSlug);
   const selected = published
     .filter((p) => p.is_featured && p.slug !== flagship?.slug && p.slug !== venture?.slug)
     .sort((a, b) => a.sort_order - b.sort_order)
-    .slice(0, 5);
+    .slice(0, content.workLimit);
 
   const exp = experiences.filter((e) => e.status === "published").sort((a, b) => a.sort_order - b.sort_order);
-  const career = exp.filter((e) => e.organization === presentation.careerOrganization);
-  const others = exp.filter((e) => e.organization !== presentation.careerOrganization);
+  const career = exp.filter((e) => e.organization === content.careerOrganization);
+  const others = exp.filter((e) => e.organization !== content.careerOrganization);
   const current = career.find((e) => e.is_current) ?? exp.find((e) => e.is_current);
   const ventureRole = others.find((e) => e.organization.toLowerCase() === (venture?.title ?? "").toLowerCase());
 
@@ -55,33 +59,17 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
     return { ...pillar, points: pillar.highlights.length ? pillar.highlights : role?.responsibilities ?? [] };
   });
 
-  return (
-    <main id="main-content">
-      {/* Hero */}
-      <SpecHero
-        name={profile.full_name}
-        nameUrdu={presentation.nameUrdu}
-        headline={profile.headline}
-        bio={profile.short_bio}
-        location={profile.location}
-        timezone={presentation.timezone}
-        timezoneLabel={presentation.timezoneLabel}
-        remoteNote={presentation.remoteNote}
-        portrait={profile.profile_image_url || "/images/umer-portrait.png"}
-        cvUrl={cvUrl}
-        now={current ? { position: current.position, organization: current.organization } : null}
-        stack={visibleSkills.map((s) => s.name)}
-      />
+  const quotes = bundle.testimonials.filter((t) => t.status === "published").sort((a, b) => a.sort_order - b.sort_order).slice(0, 6);
 
-      {/* Two threads */}
-      {threads.length === 2 ? (
+  const blocks: Record<HomeKey, ReactNode> = {
+    threads: threads.length === 2 ? (
         <section className="ss-section" aria-labelledby="threads-title">
           <div className="ss-wrap">
             <SectionHead
-              urdu="تانا بانا"
+              urdu={head.threads.urdu}
               id="threads-title"
-              title="Engineering and delivery, woven together"
-              note="I came to project management from the codebase. I can write the spec and read the pull request."
+              title={head.threads.title}
+              note={head.threads.note}
             />
             <div className="ss-threads">
               <Thread thread={threads[0]} />
@@ -90,17 +78,16 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
             </div>
           </div>
         </section>
-      ) : null}
-
-      {/* Flagship */}
-      {flagship ? (
+      ) : null,
+    flagship: flagship ? (
         <section className="ss-section" aria-labelledby="flagship-title">
           <div className="ss-wrap">
             <SectionHead
-              urdu="تعمیر"
-              aside={<span className="ss-status" data-tone="progress">In progress</span>}
+              urdu={head.flagship.urdu}
+              note={head.flagship.note}
+              aside={isInProgress(flagship) ? <span className="ss-status" data-tone="progress">In progress</span> : null}
               id="flagship-title"
-              title="What I'm building now"
+              title={head.flagship.title}
             />
             <div className="ss-flagship">
               <Reveal className="ss-flagship-copy">
@@ -109,15 +96,15 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
                 </p>
                 <h3 className="ss-display ss-flagship-title">{flagship.title}</h3>
                 <p className="ss-lead">{flagship.short_description}</p>
-                <Shot src={projectCover(flagship)} alt={`${flagship.title} menu page`} />
-                <ul className="ss-modules" aria-label={`${flagship.title} modules`}>
-                  {presentation.flagshipModules.map((m) => (
+                <Shot src={projectCover(flagship)} alt={`Screenshot of ${flagship.title}`} />
+                {content.flagshipModules.length ? <ul className="ss-modules" aria-label={`${flagship.title} modules`}>
+                  {content.flagshipModules.map((m) => (
                     <li key={m.label}>
                       {m.label}
                       <span>{m.note}</span>
                     </li>
                   ))}
-                </ul>
+                </ul> : null}
               </Reveal>
               <Reveal className="ss-sheet" delay={90}>
                 <dl className="ss-dl">
@@ -164,17 +151,15 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
             </div>
           </div>
         </section>
-      ) : null}
-
-      {/* Selected work */}
-      {selected.length ? (
+      ) : null,
+    work: selected.length ? (
         <section className="ss-section" aria-labelledby="work-title">
           <div className="ss-wrap">
             <SectionHead
-              urdu="کام"
+              urdu={head.work.urdu}
               id="work-title"
-              title="Products you can open right now"
-              note="Marketplaces, SaaS and online stores. Each has a short case study with the problem, my part and the stack."
+              title={head.work.title}
+              note={head.work.note}
               aside={
                 <Link className="ss-link" href="/work">
                   All {published.length} projects <ArrowRight size={14} aria-hidden="true" />
@@ -184,17 +169,15 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
             <WorkStack projects={selected} />
           </div>
         </section>
-      ) : null}
-
-      {/* Experience */}
-      {exp.length ? (
+      ) : null,
+    experience: exp.length ? (
         <section className="ss-section ss-band" id="experience" aria-labelledby="experience-title" style={{ scrollMarginTop: "4rem" }}>
           <div className="ss-wrap">
             <SectionHead
-              urdu="سفر"
+              urdu={head.experience.urdu}
               id="experience-title"
-              title="From developer to project manager"
-              note={`${presentation.careerOrganization} promoted me after two and a half years of full-stack work. The code background is why I am useful as a PM.`}
+              title={head.experience.title}
+              note={head.experience.note}
             />
             <div className="ss-versions">
               <Reveal as="ol" className="ss-version-list">
@@ -219,18 +202,17 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
             </div>
           </div>
         </section>
-      ) : null}
-
-      {/* Unova */}
-      {venture ? (
+      ) : null,
+    venture: venture ? (
         <section className="ss-section ss-venture-band" aria-labelledby="venture-title">
           <JaliField cell={80} rippleOnEnter />
           <div className="ss-wrap ss-venture">
             <Reveal>
-              <Urdu className="ss-venture-urdu">آغاز</Urdu>
+              <Urdu className="ss-venture-urdu">{head.venture.urdu}</Urdu>
               <h2 className="ss-display ss-venture-title" id="venture-title">
-                {venture.title}
+                {head.venture.title || venture.title}
               </h2>
+              {head.venture.note ? <p className="ss-lead">{head.venture.note}</p> : null}
               <p className="ss-lead">{venture.full_case_study}</p>
               <p className="ss-venture-since">Founder, {ventureRole ? experiencePeriod(ventureRole) : venture.duration}</p>
               <div className="ss-ctas">
@@ -246,24 +228,22 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
             </Reveal>
             <Reveal className="ss-venture-side" delay={90}>
               <Shot src={projectCover(venture)} alt={`${venture.title} website`} />
-              <ul className="ss-services">
-                {presentation.ventureServices.map((s) => (
+              {content.ventureServices.length ? <ul className="ss-services">
+                {content.ventureServices.map((s) => (
                   <li key={s}>
                     <Star size={16} />
                     {s}
                   </li>
                 ))}
-              </ul>
+              </ul> : null}
             </Reveal>
           </div>
         </section>
-      ) : null}
-
-      {/* Capabilities */}
-      {visibleSkills.length ? (
+      ) : null,
+    skills: visibleSkills.length ? (
         <section className="ss-section" id="skills" aria-labelledby="caps-title">
           <div className="ss-wrap">
-            <SectionHead urdu="ہنر" id="caps-title" title="The tools of the craft" note="Engineering, cloud and delivery, grouped by where each one earns its place." />
+            <SectionHead urdu={head.skills.urdu} id="caps-title" title={head.skills.title} note={head.skills.note} />
             <div className="ss-caps">
               {capGroups.map((g) => (
                 <Reveal className="ss-cap" key={g.id}>
@@ -278,16 +258,14 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
             </div>
           </div>
         </section>
-      ) : null}
-
-      {/* Community */}
-      <section className="ss-section" id="community" aria-labelledby="community-title">
+      ) : null,
+    community: (<section className="ss-section" id="community" aria-labelledby="community-title">
         <div className="ss-wrap">
           <SectionHead
-            urdu="برادری"
+            urdu={head.community.urdu}
             id="community-title"
-            title="Rooms full of people building"
-            note="Workshops and builder days I helped organise with GDG Cloud Lahore in 2026."
+            title={head.community.title}
+            note={head.community.note}
             aside={
               <Link className="ss-link" href="/events">
                 All events <ArrowRight size={14} aria-hidden="true" />
@@ -307,15 +285,13 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
               ))}
             </ul>
           ) : null}
-          <Gallery photos={communityGallery} />
+          {content.gallery.length ? <Gallery photos={content.gallery} /> : null}
         </div>
-      </section>
-
-      {/* Education */}
-      {degree ? (
+      </section>),
+    education: degree ? (
         <section className="ss-section" aria-labelledby="education-title">
           <div className="ss-wrap ss-two">
-            <SectionHead urdu="تعلیم" id="education-title" title="Education" />
+            <SectionHead urdu={head.education.urdu} id="education-title" title={head.education.title} note={head.education.note} />
                 <Reveal className="ss-sheet">
                   <dl className="ss-dl">
                     <div>
@@ -347,12 +323,10 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
                 </Reveal>
           </div>
         </section>
-      ) : null}
-
-      {/* Contact */}
-      <section className="ss-section" id="contact" aria-labelledby="contact-title">
+      ) : null,
+    contact: (<section className="ss-section" id="contact" aria-labelledby="contact-title">
         <div className="ss-wrap">
-          <SectionHead urdu="رابطہ" id="contact-title" title="Hiring for a remote team, or have a project in mind?" />
+          <SectionHead urdu={head.contact.urdu} id="contact-title" title={head.contact.title} note={head.contact.note} />
           <Reveal className="ss-contact">
             <p className="ss-lead" style={{ margin: 0 }}>
               {profile.availability_text}
@@ -387,7 +361,49 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
             </div>
           </Reveal>
         </div>
+      </section>),
+    testimonials: quotes.length ? (
+      <section className="ss-section" aria-labelledby="quotes-title">
+        <div className="ss-wrap">
+          <SectionHead urdu={head.testimonials.urdu} id="quotes-title" title={head.testimonials.title} note={head.testimonials.note} />
+          <div className="ss-principles">
+            {quotes.map((t) => (
+              <Reveal className="ss-principle" key={t.id}>
+                <blockquote style={{ margin: 0 }}>{t.quote}</blockquote>
+                <p>
+                  <strong>{t.author_name}</strong>
+                  {[t.author_role, t.author_organization].filter(Boolean).length ? (
+                    <span className="ss-muted"> · {[t.author_role, t.author_organization].filter(Boolean).join(", ")}</span>
+                  ) : null}
+                </p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
       </section>
+    ) : null,
+  };
+
+  return (
+    <main id="main-content">
+      <SpecHero
+        name={profile.full_name}
+        nameUrdu={content.nameUrdu}
+        headline={profile.headline}
+        bio={profile.short_bio}
+        location={profile.location}
+        timezone={defaults.timezone}
+        timezoneLabel={defaults.timezoneLabel}
+        remoteNote={content.remoteNote}
+        portrait={profile.profile_image_url || "/images/umer-portrait.png"}
+        cvUrl={cvUrl}
+        workButton={content.workButton}
+        cvButton={content.cvButton}
+        now={current ? { position: current.position, organization: current.organization } : null}
+        stack={visibleSkills.map((s) => s.name)}
+      />
+
+      {content.home.map((x) => (x.visible ? <Fragment key={x.key}>{blocks[x.key]}</Fragment> : null))}
     </main>
   );
 }

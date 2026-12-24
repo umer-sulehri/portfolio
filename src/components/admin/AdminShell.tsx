@@ -52,7 +52,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
     label: "Control Center",
     items: [
       { href: "/admin", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard:view" },
-      { href: "/admin/sections", label: "Homepage & Sections", icon: Layers, permission: "sections:manage" },
+      { href: "/admin/site", label: "Homepage & Site", icon: Layers, permission: "sections:manage" },
       { href: "/admin/profile", label: "Hero & Profile", icon: User, permission: "profile:manage" },
       { href: "/admin/navigation", label: "Navigation", icon: Navigation, permission: "navigation:manage" },
       { href: "/admin/socials", label: "Social Links", icon: Link2, permission: "profile:manage" },
@@ -86,7 +86,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
     label: "System & Appearance",
     items: [
       { href: "/admin/inquiries", label: "Contact Inquiries", icon: Mail, permission: "inquiries:manage" },
-      { href: "/admin/theme", label: "Theme & Appearance", icon: Palette, permission: "theme:manage" },
+      { href: "/admin/site?tab=look", label: "Colours", icon: Palette, permission: "sections:manage" },
       { href: "/admin/seo", label: "SEO Manager", icon: Globe, permission: "seo:manage" },
       { href: "/admin/settings", label: "Site Settings", icon: Settings, permission: "settings:manage" },
       { href: "/admin/users", label: "Users & Roles", icon: Shield, permission: "users:manage" },

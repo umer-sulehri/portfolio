@@ -15,9 +15,13 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { uploadMedia } from "@/lib/admin/upload";
+import { LinesTextarea } from "./LinesTextarea";
 import type { ModuleConfig } from "@/lib/admin/module-configs";
 
 type Row = Record<string, unknown> & { id: string };
+
+const EMPTY_LINES: string[] = [];
 
 export function EntityCrudManager({
   config,
@@ -314,25 +318,23 @@ export function EntityCrudManager({
     window.open(target, "_blank", "noopener,noreferrer");
   };
 
-  const handleInlineFileUpload = async (fieldKey: string, file: File) => {
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("category", config.title);
-    const res = await fetch("/api/admin/media/upload", {
-      method: "POST",
-      body: fd,
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Upload failed");
-      return;
-    }
-    const uploaded = data.items?.[0];
-    if (uploaded) {
-      setFormState((prev) => ({ ...prev, [fieldKey]: uploaded.public_url }));
-      setMediaAssets((prev) => [uploaded, ...prev]);
-      showToast("File uploaded and attached.");
-    }
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+
+  const handleInlineFileUpload = async (fieldKey: string, files: File[], append = false) => {
+    setUploadingKey(fieldKey);
+    setError("");
+    const { items: uploaded, errors } = await uploadMedia(files, { category: config.title });
+    setUploadingKey(null);
+    if (errors.length) setError(errors.join("; "));
+    if (!uploaded.length) return;
+    setFormState((prev) => ({
+      ...prev,
+      [fieldKey]: append
+        ? [...(Array.isArray(prev[fieldKey]) ? (prev[fieldKey] as string[]) : []), ...uploaded.map((u) => u.public_url)]
+        : uploaded[0].public_url,
+    }));
+    setMediaAssets((prev) => [...uploaded, ...prev]);
+    showToast("File uploaded and attached. Save to keep it.");
   };
 
   return (
@@ -731,26 +733,37 @@ export function EntityCrudManager({
                 }
 
                 if (field.type === "string_array") {
-                  const arr = Array.isArray(value)
-                    ? (value as string[]).join("\n")
-                    : "";
+                  const inputCls = "w-full bg-[#171717] border border-[#262626] px-3 py-2.5 text-sm text-[#F5F5F0]";
                   return (
                     <div key={field.key} className={`space-y-1.5 ${colSpan}`}>
-                      <label className="block font-mono-label text-[10px] text-[#A3A3A3]">
-                        {field.label}
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={arr}
-                        onChange={(e) => {
-                          const lines = e.target.value
-                            .split(/\n/)
-                            .map((x) => x.trim())
-                            .filter(Boolean);
-                          setFormState((s) => ({ ...s, [field.key]: lines }));
-                        }}
-                        placeholder="Enter one item per line"
-                        className="w-full bg-[#171717] border border-[#262626] px-3 py-2.5 text-sm text-[#F5F5F0]"
+                      <div className="flex items-center justify-between gap-3">
+                        <label htmlFor={`f-${field.key}`} className="block font-mono-label text-[10px] text-[#A3A3A3]">
+                          {field.label}
+                        </label>
+                        {field.key === "gallery_urls" ? (
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#262626] bg-[#171717] text-xs cursor-pointer hover:border-[#315EAA]">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{uploadingKey === field.key ? "Uploading..." : "Add photos"}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              className="hidden"
+                              onChange={(e) => {
+                                const files = Array.from(e.target.files || []);
+                                e.target.value = "";
+                                if (files.length) handleInlineFileUpload(field.key, files, true);
+                              }}
+                            />
+                          </label>
+                        ) : null}
+                      </div>
+                      <LinesTextarea
+                        key={`${editingItem?.id ?? "new"}-${field.key}`}
+                        id={`f-${field.key}`}
+                        value={Array.isArray(value) ? (value as string[]) : EMPTY_LINES}
+                        onChange={(lines) => setFormState((prev) => ({ ...prev, [field.key]: lines }))}
+                        className={inputCls}
                       />
                     </div>
                   );
@@ -800,13 +813,13 @@ export function EntityCrudManager({
                         />
                         <label className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#262626] bg-[#171717] text-xs cursor-pointer hover:border-[#315EAA]">
                           <Upload className="w-3.5 h-3.5" />
-                          <span>Upload</span>
+                          <span>{uploadingKey === field.key ? "Uploading..." : "Upload"}</span>
                           <input
                             type="file"
                             className="hidden"
                             onChange={(e) => {
                               const file = e.target.files?.[0];
-                              if (file) handleInlineFileUpload(field.key, file);
+                              if (file) handleInlineFileUpload(field.key, [file]);
                             }}
                           />
                         </label>

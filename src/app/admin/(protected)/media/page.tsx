@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Film, Image as ImageIcon, Plus, Search, Trash2, Upload } from "lucide-react";
+import { uploadMedia } from "@/lib/admin/upload";
 import type { MediaAlbum, MediaAsset } from "@/types/cms";
 
 export default function AdminMediaLibraryPage() {
@@ -52,22 +53,11 @@ export default function AdminMediaLibraryPage() {
     if (!fileList || fileList.length === 0) return;
     setUploading(true);
     setError("");
-    const fd = new FormData();
-    Array.from(fileList).forEach((f) => fd.append("files", f));
-    fd.append("category", uploadCategory);
-    if (uploadAlbumId) fd.append("albumId", uploadAlbumId);
-
-    const res = await fetch("/api/admin/media/upload", {
-      method: "POST",
-      body: fd,
-    });
-    const data = await res.json();
+    const { items, errors } = await uploadMedia(Array.from(fileList), { category: uploadCategory, albumId: uploadAlbumId });
     setUploading(false);
-    if (!res.ok) {
-      setError(data.error || "Upload failed");
-    } else {
-      notify(`Uploaded ${data.items?.length || 0} asset(s).`);
-      if (data.errors?.length) setError(data.errors.join("; "));
+    if (errors.length) setError(errors.join("; "));
+    if (items.length) {
+      notify(`Uploaded ${items.length} file(s).`);
       await load();
     }
   };

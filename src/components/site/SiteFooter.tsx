@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { PublicBundle } from "@/lib/db/repository";
-import { presentation } from "@/content/presentation";
+import { getSiteContent } from "@/lib/site/site-content";
 import { siteLinks } from "@/lib/site/helpers";
 import { Urdu } from "./Urdu";
 
 export function SiteFooter({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl: string | null; email: string }) {
   const { site, profile, navigation, socials } = bundle;
+  const content = getSiteContent(profile);
   const links = siteLinks(navigation).filter((n, i, all) => !n.href.startsWith("/#") && all.findIndex((m) => m.href === n.href) === i);
   const elsewhere = socials.filter((s) => s.is_enabled && s.show_in_footer).sort((a, b) => a.sort_order - b.sort_order);
 
@@ -22,7 +23,7 @@ export function SiteFooter({ bundle, cvUrl, email }: { bundle: PublicBundle; cvU
       <div className="ss-wrap">
         <div className="ss-footer-grid">
           <div>
-            <Urdu className="ss-footer-urdu">{presentation.nameUrdu}</Urdu>
+            <Urdu className="ss-footer-urdu">{content.nameUrdu}</Urdu>
             <p className="ss-footer-name">{profile.full_name}</p>
             <p>{site.footer_text}</p>
           </div>
@@ -63,7 +64,7 @@ export function SiteFooter({ bundle, cvUrl, email }: { bundle: PublicBundle; cvU
         </div>
         <div className="ss-footer-base">
           <span>{site.footer_copyright}</span>
-          <span>{presentation.remoteNote}</span>
+          <span>{content.remoteNote}</span>
         </div>
       </div>
     </footer>

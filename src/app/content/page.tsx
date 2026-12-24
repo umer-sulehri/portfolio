@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSection } from "@/lib/site/site-content";
 import { PublicPageShell, loadPublicContext } from "@/components/public/PublicPageShell";
 import { MediaShowcaseSection } from "@/components/public/MediaShowcaseSection";
 
@@ -21,7 +22,7 @@ export default async function ContentPage() {
           <MediaShowcaseSection
             media={bundle.media}
             albums={bundle.albums}
-            section={bundle.sections.find((s) => s.section_key === "content")}
+            section={pageSection(bundle, "media")}
             showControls={true}
           />
         </main>

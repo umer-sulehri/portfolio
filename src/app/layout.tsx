@@ -4,6 +4,7 @@ import { Bricolage_Grotesque, Geist, JetBrains_Mono, Noto_Nastaliq_Urdu } from "
 import "./globals.css";
 import "./spec.css";
 import { getPublicPortfolioBundle } from "@/lib/db/repository";
+import { getSiteContent } from "@/lib/site/site-content";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +34,8 @@ const SEO_KEYWORDS = [
   "Pakistan",
 ];
 
-// Runs before paint: applies the saved colour scheme (light by default) and enables reveal animations.
-const PRE_PAINT_SCRIPT = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("ss-theme");if(t!=="light"&&t!=="dark"){t="light"}d.setAttribute("data-ss-theme",t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("ss-motion")}}catch(e){}})();`;
+// Runs before paint: applies the saved colour scheme (the admin picks the default) and enables reveal animations.
+const prePaintScript = (mode: "light" | "dark" | "system") => `(function(){try{var d=document.documentElement;var t=localStorage.getItem("ss-theme");if(t!=="light"&&t!=="dark"){t="${mode}"}if(t==="system"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.setAttribute("data-ss-theme",t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("ss-motion")}}catch(e){}})();`;
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -104,8 +105,11 @@ export default async function RootLayout({
 }>) {
   let theme;
   let site;
+  let defaultMode: "light" | "dark" | "system" = "light";
   try {
-    ({ theme, site } = await getPublicPortfolioBundle());
+    const bundle = await getPublicPortfolioBundle();
+    ({ theme, site } = bundle);
+    defaultMode = getSiteContent(bundle.profile).look.defaultMode;
   } catch {
     theme = null;
     site = null;
@@ -134,7 +138,7 @@ export default async function RootLayout({
     >
       <body>
         {/* Kept out of <head>: Netlify injects a comment there, which breaks hydration of anything React renders in it. */}
-        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: prePaintScript(defaultMode) }} />
         <MotionProvider
           defaultEnabled={site?.motion_enabled_default ?? true}
           animationSpeed={theme?.animation_speed || "subtle"}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PublicPageShell, loadPublicContext } from "@/components/public/PublicPageShell";
+import { getSiteContent } from "@/lib/site/site-content";
 import { ContactSection } from "@/components/public/ContactSection";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function ContactPage() {
             profile={bundle.profile}
             site={bundle.site}
             socials={bundle.socials}
-            section={bundle.sections.find((s) => s.section_key === "contact")}
+            heading={getSiteContent(bundle.profile).pages.contact}
           />
         </main>
       )}
