@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowUp,
@@ -578,6 +579,15 @@ export function EntityCrudManager({
                     </button>
                   ) : null}
 
+                  {config.entity === "events" && item.registration_open ? (
+                    <Link
+                      href={`/admin/registrations?event=${item.id}`}
+                      className="px-2.5 py-1.5 text-[11px] font-mono-label border border-[#315EAA] text-[#F5F5F0]"
+                    >
+                      Registrations
+                    </Link>
+                  ) : null}
+
                   {config.previewUrlPrefix ? (
                     <button
                       type="button"
@@ -673,6 +683,7 @@ export function EntityCrudManager({
                       />
                       <span className="text-xs text-[#F5F5F0]">
                         {field.label}
+                        {field.helpText ? <span className="block text-[#A3A3A3] mt-0.5">{field.helpText}</span> : null}
                       </span>
                     </label>
                   );
@@ -764,7 +775,9 @@ export function EntityCrudManager({
                         value={Array.isArray(value) ? (value as string[]) : EMPTY_LINES}
                         onChange={(lines) => setFormState((prev) => ({ ...prev, [field.key]: lines }))}
                         className={inputCls}
+                        {...(field.placeholder ? { placeholder: field.placeholder } : {})}
                       />
+                      {field.helpText ? <p className="text-xs text-[#A3A3A3]">{field.helpText}</p> : null}
                     </div>
                   );
                 }
@@ -872,7 +885,9 @@ export function EntityCrudManager({
                       {field.label}
                     </label>
                     <input
-                      type={field.type === "number" ? "number" : "text"}
+                      id={`f-${field.key}`}
+                      type={field.type === "number" || field.type === "date" ? field.type : "text"}
+                      min={field.type === "number" ? 0 : undefined}
                       required={field.required}
                       placeholder={field.placeholder}
                       value={String(value ?? "")}
@@ -885,8 +900,9 @@ export function EntityCrudManager({
                               : e.target.value,
                         }))
                       }
-                      className="w-full bg-[#171717] border border-[#262626] px-3 py-2.5 text-sm text-[#F5F5F0]"
+                      className="w-full bg-[#171717] border border-[#262626] px-3 py-2.5 text-sm text-[#F5F5F0] [color-scheme:dark]"
                     />
+                    {field.helpText ? <p className="text-xs text-[#A3A3A3]">{field.helpText}</p> : null}
                   </div>
                 );
               })}

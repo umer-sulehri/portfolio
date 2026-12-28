@@ -7,6 +7,7 @@ import type { Experience } from "@/types/cms";
 import { presentation as defaults } from "@/content/presentation";
 import { getSiteContent, type HomeKey } from "@/lib/site/site-content";
 import { experiencePeriod, hostOf, isInProgress, isTraining, projectCover, socialUrl } from "@/lib/site/helpers";
+import { eventDate, splitEvents } from "@/lib/site/events";
 import { Reveal } from "./Reveal";
 import { SectionHead } from "./SectionHead";
 import { WorkStack } from "./WorkStack";
@@ -47,7 +48,8 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
     .map((c) => ({ id: c.id, title: c.name, items: visibleSkills.filter((s) => s.category_id === c.id) }))
     .filter((g) => g.items.length);
 
-  const community = events.filter((e) => e.status === "published").sort((a, b) => a.sort_order - b.sort_order).slice(0, 4);
+  const { upcoming, past } = splitEvents(events.filter((e) => e.status === "published"), profile);
+  const community = [...upcoming, ...past].slice(0, 4).map((r) => r.event);
   const degree = education.find((e) => e.status === "published");
   const training = certifications.filter((c) => c.status === "published").sort((a, b) => a.sort_order - b.sort_order);
   const linkedin = socialUrl(bundle, "LinkedIn");
@@ -216,14 +218,14 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
               <p className="ss-lead">{venture.full_case_study}</p>
               <p className="ss-venture-since">Founder, {ventureRole ? experiencePeriod(ventureRole) : venture.duration}</p>
               <div className="ss-ctas">
-                <Link className="ss-btn ss-btn-primary" href={`/work/${venture.slug}`}>
-                  About {venture.title} <ArrowRight size={16} aria-hidden="true" />
-                </Link>
                 {venture.live_url ? (
-                  <a className="ss-btn ss-btn-ghost" href={venture.live_url} target="_blank" rel="noreferrer">
-                    {hostOf(venture.live_url)} <ArrowUpRight size={16} aria-hidden="true" />
+                  <a className="ss-btn ss-btn-primary" href={venture.live_url} target="_blank" rel="noopener">
+                    Visit {venture.title} <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 ) : null}
+                <Link className="ss-btn ss-btn-ghost" href={`/work/${venture.slug}`}>
+                  About {venture.title} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
               </div>
             </Reveal>
             <Reveal className="ss-venture-side" delay={90}>
@@ -277,9 +279,9 @@ export function SpecHome({ bundle, cvUrl, email }: { bundle: PublicBundle; cvUrl
               {community.map((e) => (
                 <li key={e.id}>
                   <Link className="ss-index-item" href={`/events/${e.slug}`}>
-                    <span className="ss-muted">{e.display_date}</span>
+                    <span className="ss-muted">{eventDate(e)}</span>
                     <h3 className="ss-h3">{e.title}</h3>
-                    <p>{e.role}</p>
+                    <p>{e.role || e.venue}</p>
                   </Link>
                 </li>
               ))}

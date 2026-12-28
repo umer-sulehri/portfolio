@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Menu, Moon, Search, Sun, X } from "lucide-react";
 import type { NavigationItem } from "@/types/cms";
 import { siteLinks } from "@/lib/site/helpers";
 import { Star } from "./Star";
@@ -24,6 +24,7 @@ export function SiteHeader({
   cvUrl,
   email,
   previewMode,
+  venture,
 }: {
   name: string;
   role: string;
@@ -31,6 +32,7 @@ export function SiteHeader({
   cvUrl: string | null;
   email: string;
   previewMode: boolean;
+  venture: { title: string; url: string } | null;
 }) {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
@@ -114,6 +116,11 @@ export function SiteHeader({
                 {item.label}
               </Link>
             ))}
+            {venture ? (
+              <a href={venture.url} target="_blank" rel="noopener" className="ss-nav-out">
+                {venture.title} <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            ) : null}
           </nav>
 
           <div className="ss-header-actions">
@@ -164,6 +171,13 @@ export function SiteHeader({
                   </Link>
                 </li>
               ))}
+              {venture ? (
+                <li>
+                  <a href={venture.url} target="_blank" rel="noopener" className="ss-nav-out">
+                    {venture.title} <ArrowUpRight size={20} aria-hidden="true" />
+                  </a>
+                </li>
+              ) : null}
             </ol>
             <div className="ss-mobile-menu-foot">
               {email ? (

@@ -734,6 +734,8 @@ export async function getDashboardStats() {
     listRecords<ActivityLog>("activity_logs", { limit: 15 }),
   ]);
 
+  const registrations = inquiries.filter((i) => i.inquiry_type.startsWith("event:"));
+  const messages = inquiries.filter((i) => !i.inquiry_type.startsWith("event:"));
   const publishedProjects = projects.filter((p) => p.status === "published").length;
   const draftProjects = projects.filter((p) => p.status === "draft").length;
   const publishedContent =
@@ -762,8 +764,10 @@ export async function getDashboardStats() {
     totalVideos: media.filter((m) => m.media_type === "video").length,
     totalMedia: media.length,
     totalBlogPosts: blogPosts.length,
-    totalInquiries: inquiries.length,
-    unreadInquiries: inquiries.filter((i) => !i.is_read).length,
+    totalInquiries: messages.length,
+    unreadInquiries: messages.filter((i) => !i.is_read).length,
+    totalRegistrations: registrations.length,
+    pendingRegistrations: registrations.filter((r) => r.status === "new").length,
     publishedContent,
     draftContent,
     recentActivities: logs,

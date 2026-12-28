@@ -30,9 +30,9 @@ const HOME_INFO: Record<HomeKey, { name: string; from: string; href?: string }> 
 
 const PAGE_INFO: Record<PageKey, string> = {
   work: "Projects page",
-  events: "Community page",
-  gallery: "Community page: photos",
-  speaking: "Community page: talks (shown once one is published)",
+  events: "Events page",
+  gallery: "Events page: photos not used by an event",
+  speaking: "Events page: talks (shown once one is published)",
   about: "About page",
   who: "About page: who you are (Google reads this)",
   story: "About page: your story",

@@ -53,6 +53,8 @@ export type Permission =
   | "publish:content";
 
 export interface HeroSettings {
+  /** Numbers and registration settings per event id: see src/lib/site/events.ts */
+  events?: Record<string, unknown>;
   layout: "editorial-split" | "centered-monolith" | "asymmetric-statement";
   alignment: "left" | "center";
   imagePosition: "right" | "left" | "background" | "hidden";

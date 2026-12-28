@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PublicBundle } from "@/lib/db/repository";
-import { getSiteContent } from "@/lib/site/site-content";
+import { getSiteContent, ventureLink } from "@/lib/site/site-content";
 import { siteLinks } from "@/lib/site/helpers";
 import { Urdu } from "./Urdu";
 
@@ -9,6 +9,8 @@ export function SiteFooter({ bundle, cvUrl, email }: { bundle: PublicBundle; cvU
   const content = getSiteContent(profile);
   const links = siteLinks(navigation).filter((n, i, all) => !n.href.startsWith("/#") && all.findIndex((m) => m.href === n.href) === i);
   const elsewhere = socials.filter((s) => s.is_enabled && s.show_in_footer).sort((a, b) => a.sort_order - b.sort_order);
+
+  const venture = ventureLink(bundle);
 
   return (
     <footer className="ss-footer">
@@ -40,6 +42,13 @@ export function SiteFooter({ bundle, cvUrl, email }: { bundle: PublicBundle; cvU
           <div>
             <h2>Elsewhere</h2>
             <ul>
+              {venture ? (
+                <li>
+                  <a href={venture.url} target="_blank" rel="noopener">
+                    {venture.title}
+                  </a>
+                </li>
+              ) : null}
               {elsewhere.map((s) => (
                 <li key={s.id}>
                   <a href={s.url} target="_blank" rel="noreferrer">

@@ -12,6 +12,7 @@ import {
   Mail,
   Palette,
   Plus,
+  UserCheck,
 } from "lucide-react";
 import { getDashboardStats } from "@/lib/db/repository";
 
@@ -27,11 +28,13 @@ export default async function AdminDashboardPage() {
     { label: "Achievements", value: stats.totalAchievements, sub: `${stats.totalCertifications} certifications`, href: "/admin/achievements", icon: Award },
     { label: "Media Assets", value: stats.totalMedia, sub: `${stats.totalPhotographs} photos · ${stats.totalVideos} videos`, href: "/admin/media", icon: ImageIcon },
     { label: "Articles", value: stats.totalBlogPosts, sub: `${stats.publishedContent} total published`, href: "/admin/blog", icon: FileText },
+    { label: "Event Registrations", value: stats.totalRegistrations, sub: `${stats.pendingRegistrations} waiting for your decision`, href: "/admin/registrations", icon: UserCheck },
     { label: "Contact Inquiries", value: stats.totalInquiries, sub: `${stats.unreadInquiries} unread messages`, href: "/admin/inquiries", icon: Mail },
   ];
 
   const quickActions = [
     { label: "Add Project", href: "/admin/projects", icon: Plus },
+    { label: "New Event", href: "/admin/events", icon: Calendar },
     { label: "Edit Homepage", href: "/admin/site", icon: Layers },
     { label: "Upload Media", href: "/admin/media", icon: ImageIcon },
     { label: "Colours", href: "/admin/site?tab=look", icon: Palette },

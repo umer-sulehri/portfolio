@@ -6,7 +6,7 @@
  */
 import { communityGallery, type GalleryPhoto } from "@/content/gallery";
 import { presentation } from "@/content/presentation";
-import type { Profile, SectionSetting } from "@/types/cms";
+import type { Profile, Project, SectionSetting } from "@/types/cms";
 
 export const HOME_SECTIONS = ["threads", "flagship", "work", "experience", "venture", "skills", "community", "testimonials", "education", "contact"] as const;
 export type HomeKey = (typeof HOME_SECTIONS)[number];
@@ -195,6 +195,13 @@ export function normalizeSiteContent(input: unknown): SiteContent {
 
 export function getSiteContent(profile: Pick<Profile, "hero_settings">): SiteContent {
   return normalizeSiteContent(profile.hero_settings?.site);
+}
+
+/** The owner's company site, from the project chosen in Homepage & Site. */
+export function ventureLink(bundle: { profile: Pick<Profile, "hero_settings">; projects: Project[] }): { title: string; url: string } | null {
+  const slug = getSiteContent(bundle.profile).ventureSlug;
+  const project = bundle.projects.find((p) => p.slug === slug && p.status === "published");
+  return project?.live_url ? { title: project.title, url: project.live_url } : null;
 }
 
 /** Timeline, media and blog still use the older section component: give it the edited heading. */

@@ -308,7 +308,8 @@ html[data-ss-theme] body::before { display: none; }
 .ss-icon-btn:hover { border-color: var(--ss-line); background: var(--ss-surface); }
 .ss-header-cv { display: none; }
 
-@media (min-width: 900px) {
+@media (min-width: 1080px) {
+  .ss-brand { white-space: nowrap; }
   .ss-nav { display: flex; }
   .ss-header-cv { display: inline-flex; }
   .ss-menu-btn { display: none; }
@@ -921,3 +922,53 @@ html.ss-motion .ss [data-reveal].is-in { opacity: 1; transform: none; }
 .ss-photo figcaption { font-size: 0.875rem; }
 .ss-flagship > .ss-sheet { align-self: start; }
 .ss-modules li { align-content: start; }
+
+/* ---------- Link to the owner's company ---------- */
+
+.ss-nav-out { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ss-nav a.ss-nav-out { color: var(--ss-accent-text); font-weight: 550; }
+.ss-nav-out svg { flex: none; transition: transform 0.2s ease; }
+.ss-nav-out:hover svg { transform: translate(2px, -2px); }
+
+/* ---------- Events ---------- */
+
+.ss-stats { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 0.875rem 0 0; }
+.ss-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.ss-stats dt { color: var(--ss-muted); font-size: 0.875rem; }
+.ss-stats dd { margin: 0; font-family: var(--ss-display); font-weight: 600; font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ss-stats[data-large] { gap: 1.5rem 3rem; margin-top: 2.5rem; }
+.ss-stats[data-large] dd { font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; margin-bottom: 0.4rem; }
+.ss-stats[data-large] dt { font-size: 1rem; }
+
+.ss-events-block { padding-bottom: var(--ss-section); }
+.ss-events-block > .ss-h2 { margin-bottom: 2rem; }
+.ss-events, .ss-upcoming { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.5rem 1.5rem; }
+.ss-events a, .ss-upcoming a { display: grid; gap: 0.35rem; text-decoration: none; }
+.ss-event-photo { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: var(--tone); color: var(--on-tone); margin-bottom: 0.6rem; }
+.ss-event-photo img { object-fit: cover; object-position: 50% 25%; transition: transform 0.8s var(--ease); }
+.ss-events a:hover img, .ss-upcoming a:hover img { transform: scale(1.03); }
+.ss-events a:hover h3, .ss-upcoming a:hover h3 { color: var(--ss-accent-text); }
+.ss-upcoming li { border: 1px solid var(--ss-line); border-radius: 16px; background: var(--ss-surface); overflow: hidden; }
+.ss-upcoming .ss-event-photo { border-radius: 0; margin: 0; height: 100%; }
+.ss-upcoming-body { display: grid; gap: 1rem; align-content: center; justify-items: start; padding: clamp(1.25rem, 4vw, 3rem); }
+.ss-upcoming-body p { margin: 0; color: var(--ss-ink-2); }
+@media (min-width: 640px) { .ss-events { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .ss-events { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .ss-upcoming a { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; } }
+
+.ss-event-cover { margin: 0; aspect-ratio: 3 / 2; }
+.ss-event-cover img { object-position: 50% 40%; }
+.ss-register { display: grid; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid var(--ss-line); border-radius: 16px; background: var(--ss-surface); scroll-margin-top: 5rem; }
+.ss-register p { margin: 0; }
+.ss-register-done { display: grid; gap: 1rem; justify-items: start; }
+.ss-register-done button { background: none; border: 0; padding: 0.5rem 0; font: inherit; cursor: pointer; color: inherit; }
+.ss-form { display: grid; gap: 1.25rem; }
+.ss-form label { display: grid; gap: 0.4rem; }
+.ss-form label span { font-size: 0.9375rem; font-weight: 550; }
+.ss-form :is(input, textarea) { width: 100%; padding: 0.75rem 0.875rem; border: 1px solid var(--ss-muted); background: var(--ss-bg); color: var(--ss-ink); font: inherit; }
+.ss-form .ss-sr { width: 1px; padding: 0; border: 0; }
+.ss-form textarea { resize: vertical; }
+.ss-form button { justify-self: start; }
+.ss-form button:disabled { opacity: 0.6; cursor: default; }
+.ss-form-error { color: var(--ss-danger); font-weight: 550; }
+.ss-form-note { color: var(--ss-muted); font-size: 0.875rem; }

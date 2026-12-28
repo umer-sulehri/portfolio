@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { publicEmail } from "@/lib/site/helpers";
 import { resolveCvUrl } from "@/lib/site/cv";
-import { getSiteContent, lookCss } from "@/lib/site/site-content";
+import { getSiteContent, lookCss, ventureLink } from "@/lib/site/site-content";
 
 export interface PublicContext {
   bundle: PublicBundle;
@@ -66,6 +66,7 @@ export async function PublicPageShell({
         cvUrl={cvUrl}
         email={email}
         previewMode={previewMode}
+        venture={ventureLink(bundle)}
       />
       <div style={{ flex: 1 }}>{children({ bundle, previewMode, cvUrl, email })}</div>
       <SiteFooter bundle={bundle} cvUrl={cvUrl} email={email} />

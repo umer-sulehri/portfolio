@@ -33,6 +33,7 @@ import {
   Shield,
   Sparkles,
   User,
+  UserCheck,
   X,
 } from "lucide-react";
 import type { AdminRole, AdminUser, Permission } from "@/types/cms";
@@ -74,6 +75,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
     label: "Community & Media",
     items: [
       { href: "/admin/events", label: "Events & Workshops", icon: Calendar, permission: "events:manage" },
+      { href: "/admin/registrations", label: "Registrations", icon: UserCheck, permission: "inquiries:manage" },
       { href: "/admin/speaking", label: "Speaking", icon: Mic, permission: "speaking:manage" },
       { href: "/admin/media", label: "Media Library", icon: ImageIcon, permission: "media:manage" },
       { href: "/admin/albums", label: "Albums", icon: FolderOpen, permission: "albums:manage" },

@@ -4,6 +4,7 @@ export type FieldType =
   | "url"
   | "number"
   | "boolean"
+  | "date"
   | "select"
   | "string_array"
   | "media_url"
@@ -303,8 +304,8 @@ export const MODULE_CONFIGS: Record<string, ModuleConfig> = {
     previewUrlPrefix: "/events/",
     slugKey: "slug",
     defaultValues: {
-      participation_type: "attended",
-      category: "Community Event",
+      participation_type: "organized",
+      category: "Workshop",
       status: "draft",
       is_featured: false,
       role_responsibilities: [],
@@ -313,6 +314,10 @@ export const MODULE_CONFIGS: Record<string, ModuleConfig> = {
       speakers: [],
       collaborators: [],
       gallery_urls: [],
+      registration_open: false,
+      registration_closes: "",
+      capacity: 0,
+      stats: [],
     },
     fields: [
       { key: "title", label: "Event Name", type: "text", required: true },
@@ -336,12 +341,16 @@ export const MODULE_CONFIGS: Record<string, ModuleConfig> = {
       { key: "category", label: "Event Category", type: "text" },
       { key: "organizer", label: "Organizer / Community", type: "text" },
       { key: "role", label: "My Role", type: "text" },
-      { key: "event_date", label: "Event Date (YYYY-MM-DD)", type: "text" },
-      { key: "display_date", label: "Display Date", type: "text" },
+      { key: "event_date", label: "Event Date", type: "date", helpText: "Today or later shows it under upcoming events. After that day it moves to past events by itself." },
+      { key: "display_date", label: "Date Text (optional)", type: "text", helpText: "Leave empty to show the event date. Useful for a time, for example 5 December 2026, 10 am." },
       { key: "duration", label: "Duration", type: "text" },
       { key: "venue", label: "Venue", type: "text" },
       { key: "location", label: "Location / City", type: "text" },
       { key: "theme", label: "Theme", type: "text" },
+      { key: "registration_open", label: "Let people register on my site", type: "boolean", helpText: "Shows a form on the event page. You approve each person under Registrations." },
+      { key: "capacity", label: "Seats (0 = no limit)", type: "number", helpText: "The form closes when this many people are approved." },
+      { key: "registration_closes", label: "Last Day to Register (optional)", type: "date" },
+      { key: "stats", label: "Event Numbers (one per line)", type: "string_array", fullWidth: true, placeholder: "Attendees: 120\nSpeakers: 4\nHours: 3", helpText: "Shown on the public page. Use real numbers only. Attendees are also added up into the total at the top." },
       { key: "description", label: "Event Description", type: "textarea", fullWidth: true },
       { key: "role_responsibilities", label: "Responsibilities (one per line)", type: "string_array", fullWidth: true },
       { key: "topics_covered", label: "Topics Covered (one per line)", type: "string_array", fullWidth: true },
@@ -352,7 +361,7 @@ export const MODULE_CONFIGS: Record<string, ModuleConfig> = {
       { key: "seo_description", label: "Google Description (optional)", type: "text" },
       { key: "collaborators", label: "Collaborators (one per line)", type: "string_array", fullWidth: true },
       { key: "event_url", label: "Event Website URL", type: "url" },
-      { key: "registration_url", label: "Registration URL", type: "url" },
+      { key: "registration_url", label: "Outside Registration Link", type: "url", helpText: "Only if people register on another site." },
       { key: "linkedin_post_url", label: "LinkedIn Post URL", type: "url" },
       { key: "cover_image_url", label: "Cover Image", type: "media_url", mediaAccept: "image" },
       { key: "video_url", label: "Video URL", type: "media_url", mediaAccept: "video" },

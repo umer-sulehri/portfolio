@@ -49,7 +49,6 @@ export function socialUrl(bundle: PublicBundle, platform: string): string | unde
   return bundle.socials.find((s) => s.is_enabled && s.platform.toLowerCase() === platform.toLowerCase())?.url;
 }
 
-
 export function projectCover(project: Project): string {
   return project.cover_image_url || presentation.covers[project.slug] || "";
 }

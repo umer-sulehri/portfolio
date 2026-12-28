@@ -1,202 +1,179 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, ExternalLink, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import Image from "@/components/site/SiteImage";
+import { EventStats } from "@/components/site/EventStats";
+import { RegisterForm } from "@/components/site/RegisterForm";
+import { Reveal } from "@/components/site/Reveal";
 import { PublicPageShell, loadPublicContext } from "@/components/public/PublicPageShell";
-import { PARTICIPATION_LABELS } from "@/lib/site/participation";
+import { countApproved } from "@/lib/db/registrations";
 import { getRecordByField } from "@/lib/db/repository";
+import { eventDate, eventExtras, isUpcoming, longDate, registrationState } from "@/lib/site/events";
+import { PARTICIPATION_LABELS } from "@/lib/site/participation";
+import { withName } from "@/lib/site/seo";
+import { getSiteContent } from "@/lib/site/site-content";
 import type { EventItem } from "@/types/cms";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const evt = await getRecordByField<EventItem>("events", "slug", slug);
-  const { previewMode } = await loadPublicContext();
+  const { bundle, previewMode } = await loadPublicContext();
   if (!evt || (!previewMode && evt.status !== "published")) return { title: "Event Not Found" };
+  const title = withName(evt.seo_title || evt.title, getSiteContent(bundle.profile).knownAs);
+  const description = evt.seo_description || evt.description;
   return {
-    title: evt.seo_title || evt.title,
-    description: evt.seo_description || evt.description,
+    title: { absolute: title },
+    description,
     alternates: { canonical: `/events/${evt.slug}` },
-    openGraph: {
-      title: evt.seo_title || evt.title,
-      description: evt.seo_description || evt.description,
-      images: [evt.cover_image_url || "/opengraph-image"],
-    },
+    openGraph: { title, description, images: [evt.cover_image_url || "/opengraph-image"] },
   };
 }
 
-export default async function EventDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function EventDetailPage({ params }: Props) {
   const { slug } = await params;
-  const { previewMode } = await loadPublicContext();
+  const { bundle, previewMode } = await loadPublicContext();
   const evt = await getRecordByField<EventItem>("events", "slug", slug);
-  if (!evt || (!previewMode && evt.status !== "published")) {
-    notFound();
-  }
+  if (!evt || (!previewMode && evt.status !== "published")) notFound();
+
+  const extras = eventExtras(bundle.profile, evt.id);
+  const upcoming = isUpcoming(evt, extras);
+  const approved = extras.registration ? await countApproved(evt.id) : 0;
+  const state = registrationState(evt, extras, approved);
+  const place = [evt.venue, evt.location].filter(Boolean).join(", ");
+  const stats = [...extras.stats, ...(!upcoming && approved ? [{ label: "Approved registrations", value: String(approved) }] : [])];
+  const links = [
+    { url: evt.event_url, label: "Event website" },
+    { url: upcoming && state === "none" ? evt.registration_url : "", label: "Register" },
+    { url: evt.linkedin_post_url, label: "LinkedIn post" },
+    { url: evt.slides_url, label: "Slides" },
+    { url: evt.video_url, label: "Video" },
+  ].filter((l) => l.url);
+
+  const facts: [string, string][] = [
+    ["Date", eventDate(evt)],
+    ["Duration", evt.duration],
+    ["Place", place],
+    ["Organiser", evt.organizer],
+    ["My role", evt.role || PARTICIPATION_LABELS[evt.participation_type] || ""],
+    ["Theme", evt.theme],
+    ["Speakers", evt.speakers.join(", ")],
+    ["With", evt.collaborators.join(", ")],
+  ];
 
   return (
     <PublicPageShell>
       {() => (
-        <main id="main-content" className="py-16 md:py-24">
-          <div className="editorial-container space-y-12">
-            <Link
-              href="/events"
-              className="inline-flex items-center gap-2 text-xs font-mono-label text-[var(--muted)] hover:text-[var(--ink)]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Speaking & Events</span>
-            </Link>
-
-            <header className="space-y-6 border-b hairline-border pb-10">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="px-3 py-1 text-[11px] font-mono-label border border-[var(--accent)] text-[var(--accent)]">
-                  {PARTICIPATION_LABELS[evt.participation_type] || evt.participation_type}
-                </span>
-                <span className="text-xs font-mono-label text-[var(--muted)]">
-                  {evt.category}
-                </span>
-              </div>
-
-              <h1 className="ss-display text-5xl sm:text-7xl text-[var(--ink)]">
-                {evt.title}
-              </h1>
-
-              <div className="flex flex-wrap gap-6 text-sm text-[var(--muted)]">
-                <span className="inline-flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[var(--accent)]" />
-                  {evt.display_date || evt.event_date}
-                </span>
-                {evt.venue || evt.location ? (
-                  <span className="inline-flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[var(--accent)]" />
-                    {[evt.venue, evt.location].filter(Boolean).join(" · ")}
+        <main id="main-content">
+          <header className="ss-page-head">
+            <div className="ss-wrap">
+              <div className="ss-head-rule ss-mono">
+                <Link href="/events" className="ss-back">
+                  <ArrowLeft size={14} aria-hidden="true" /> Events
+                </Link>
+                <span className="ss-head-aside">
+                  <span className="ss-status" data-tone={state === "open" ? "live" : upcoming ? "progress" : "done"}>
+                    {state === "open" ? "Registration open" : state === "full" ? "Seats full" : upcoming ? "Coming up" : "Past event"}
                   </span>
-                ) : null}
-                {evt.organizer ? <span>Organized by {evt.organizer}</span> : null}
+                </span>
               </div>
-            </header>
+              {evt.status !== "published" ? (
+                <p className="ss-mono" style={{ color: "var(--ss-accent-text)", margin: "1rem 0 0" }}>
+                  Draft preview: not visible to the public
+                </p>
+              ) : null}
+              <h1 className="ss-display">{evt.title}</h1>
+              {evt.description ? <p className="ss-lead" style={{ whiteSpace: "pre-line" }}>{evt.description}</p> : null}
+              <EventStats stats={stats} large />
+            </div>
+          </header>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-              <div className="lg:col-span-8 space-y-8">
-                <section className="grid gap-4">
-                  <h2 className="ss-h3 text-[var(--ink)]">
-                    Overview
-                  </h2>
-                  <p className="text-base text-[var(--muted)] leading-relaxed whitespace-pre-line">
-                    {evt.description}
-                  </p>
-                </section>
-
-                {evt.role_responsibilities.length > 0 ? (
-                  <section className="grid gap-4">
-                    <h2 className="ss-h3 text-[var(--ink)]">
-                      Role & Responsibilities ({evt.role})
+          <div className="ss-wrap" style={{ paddingBottom: "var(--ss-section)" }}>
+            <div className="ss-case-grid">
+              <div className="ss-case-body">
+                {evt.cover_image_url ? (
+                  <div className="ss-cover ss-event-cover">
+                    <Image src={evt.cover_image_url} alt={`${evt.title}${evt.venue ? ` at ${evt.venue}` : ""}`} fill priority sizes="(max-width: 999px) 100vw, 720px" />
+                  </div>
+                ) : null}
+                {state !== "none" ? (
+                  <section className="ss-register" id="register" aria-labelledby="register-title">
+                    <h2 className="ss-h2" id="register-title">
+                      {state === "open" ? "Register" : state === "full" ? "All seats are taken" : "Registration is closed"}
                     </h2>
-                    <ul className="space-y-2.5">
-                      {evt.role_responsibilities.map((r, i) => (
-                        <li
-                          key={i}
-                          className="border hairline-border bg-[var(--surface)]/50 px-5 py-3.5 text-sm text-[var(--ink)]/90"
-                        >
-                          {r}
-                        </li>
+                    {state === "open" ? (
+                      <>
+                        {extras.capacity || extras.closesOn ? (
+                          <p className="ss-muted">
+                            {[extras.capacity ? `${extras.capacity - approved} of ${extras.capacity} seats left` : "", extras.closesOn ? `Open until ${longDate(extras.closesOn)}` : ""].filter(Boolean).join(" · ")}
+                          </p>
+                        ) : null}
+                        <RegisterForm eventId={evt.id} ownerName={getSiteContent(bundle.profile).knownAs} />
+                      </>
+                    ) : null}
+                  </section>
+                ) : null}
+                {evt.topics_covered.length ? (
+                  <Reveal className="ss-case-block">
+                    <h2>Topics</h2>
+                    <ul>
+                      {evt.topics_covered.map((t) => (
+                        <li key={t}>{t}</li>
                       ))}
                     </ul>
-                  </section>
+                  </Reveal>
                 ) : null}
-
-                {evt.gallery_urls.length > 0 ? (
-                  <section className="grid gap-4">
-                    <h2 className="ss-h3 text-[var(--ink)]">
-                      Event Gallery
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {evt.gallery_urls.map((url, idx) => (
+                {evt.role_responsibilities.length ? (
+                  <Reveal className="ss-case-block">
+                    <h2>My part</h2>
+                    <ul>
+                      {evt.role_responsibilities.map((r) => (
+                        <li key={r}>{r}</li>
+                      ))}
+                    </ul>
+                  </Reveal>
+                ) : null}
+                {evt.gallery_urls.length ? (
+                  <Reveal className="ss-case-block">
+                    <h2>Photos</h2>
+                    <div className="ss-two" style={{ gap: "1rem" }}>
+                      {evt.gallery_urls.map((url, i) => (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          key={idx}
-                          src={url}
-                          alt={`${evt.title} photo ${idx + 1}`}
-                          className="w-full border hairline-border object-cover"
-                        />
+                        <img key={url} src={url} alt={`${evt.title}, photo ${i + 1}`} loading="lazy" style={{ width: "100%", borderRadius: 12 }} />
                       ))}
                     </div>
-                  </section>
+                  </Reveal>
                 ) : null}
               </div>
 
-              <aside className="lg:col-span-4 space-y-5">
-                {evt.theme ? (
-                  <div className="border hairline-border bg-[var(--surface)]/50 p-6">
-                    <p className="font-mono-label text-[10px] text-[var(--muted)]">
-                      Event Theme
-                    </p>
-                    <p className="font-display text-2xl text-[var(--ink)] mt-1">
-                      {evt.theme}
-                    </p>
-                  </div>
-                ) : null}
-
-                {evt.topics_covered.length > 0 ? (
-                  <div className="border hairline-border bg-[var(--surface)]/50 p-6 space-y-3">
-                    <p className="font-mono-label text-[10px] text-[var(--muted)]">
-                      Topics & Focus Areas
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {evt.topics_covered.map((t) => (
-                        <span
-                          key={t}
-                          className="px-2.5 py-1 text-xs border hairline-border text-[var(--ink)]"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                {evt.collaborators.length > 0 ? (
-                  <div className="border hairline-border bg-[var(--surface)]/50 p-6 space-y-2">
-                    <p className="font-mono-label text-[10px] text-[var(--muted)]">
-                      Collaborators
-                    </p>
-                    <p className="text-sm text-[var(--ink)]">
-                      {evt.collaborators.join(", ")}
-                    </p>
-                  </div>
-                ) : null}
-
-                <div className="flex flex-col gap-2">
-                  {evt.event_url ? (
-                    <a
-                      href={evt.event_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-between border hairline-border px-4 py-3 text-xs font-mono-label hover:border-[var(--accent)]"
-                    >
-                      <span>Event Website</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  ) : null}
-                  {evt.linkedin_post_url ? (
-                    <a
-                      href={evt.linkedin_post_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-between border hairline-border px-4 py-3 text-xs font-mono-label hover:border-[var(--accent)]"
-                    >
-                      <span>LinkedIn Coverage</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  ) : null}
+              <aside className="ss-case-aside" aria-label="Event details">
+                <div className="ss-sheet">
+                  <dl className="ss-dl">
+                    {facts.map(([label, value]) =>
+                      value ? (
+                        <div key={label}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ) : null
+                    )}
+                    {links.length ? (
+                      <div>
+                        <dt>Links</dt>
+                        <dd style={{ display: "grid", gap: "0.4rem", justifyItems: "start" }}>
+                          {links.map((l) => (
+                            <a key={l.label} className="ss-link" href={l.url} target="_blank" rel="noreferrer">
+                              {l.label} <ArrowUpRight size={14} aria-hidden="true" />
+                            </a>
+                          ))}
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
                 </div>
               </aside>
             </div>

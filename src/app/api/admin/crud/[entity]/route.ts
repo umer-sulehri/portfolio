@@ -6,6 +6,7 @@ import {
   createRecord,
   deleteRecord,
   getRecordById,
+  getSingletonProfile,
   listRecords,
   logActivity,
   reorderRecords,
@@ -19,7 +20,9 @@ import {
   verifySameOrigin,
 } from "@/lib/auth/session";
 import { sanitizePlainText, sanitizeUrl } from "@/lib/validation/schemas";
-import type { Permission } from "@/types/cms";
+import { listContactMessages, saveEventExtras } from "@/lib/db/registrations";
+import { EXTRA_FIELDS, dayOf, eventExtras, normalizeExtras, parseStat, type EventExtras } from "@/lib/site/events";
+import type { Permission, Profile } from "@/types/cms";
 
 const ENTITY_PERMISSIONS: Record<string, Permission> = {
   profiles: "profile:manage",
@@ -129,6 +132,30 @@ function stripSensitive(
   return record;
 }
 
+type Row = Record<string, unknown>;
+
+/** Seats, registration and numbers are kept apart from the events table: show them as part of the event. */
+function withExtras(profile: Profile, row: Row): Row {
+  const x = eventExtras(profile, String(row.id));
+  return { ...row, registration_open: x.registration, registration_closes: x.closesOn, capacity: x.capacity, stats: x.stats.map((s) => `${s.label}: ${s.value}`) };
+}
+
+/** Takes those fields out of the form data. Returns null when the request does not touch them. */
+function takeExtras(row: Row): EventExtras | null {
+  if (!EXTRA_FIELDS.some((k) => k in row)) return null;
+  const lines = Array.isArray(row.stats) ? row.stats.map(String).filter((l) => l.trim()) : [];
+  const stats = lines.map((line) => {
+    const stat = parseStat(line);
+    if (!stat) throw new Error(`Write each number as "Attendees: 120". This line was not understood: ${line}`);
+    return stat;
+  });
+  if (stats.length > 8) throw new Error("Please keep it to 8 numbers per event.");
+  if (row.registration_closes && !dayOf(row.registration_closes)) throw new Error("The last day to register must be a date.");
+  const extras = normalizeExtras({ registration: row.registration_open === true, closesOn: row.registration_closes, capacity: Number(row.capacity) || 0, stats });
+  for (const k of EXTRA_FIELDS) delete row[k];
+  return extras;
+}
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ entity: string }> }
@@ -144,7 +171,14 @@ export async function GET(
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const rows = await listRecords<Record<string, unknown>>(entity);
+  // Event registrations share this table but have their own screen.
+  if (entity === "contact_inquiries") return NextResponse.json({ items: await listContactMessages() });
+
+  const rows = await listRecords<Row>(entity);
+  if (entity === "events") {
+    const profile = await getSingletonProfile();
+    return NextResponse.json({ items: rows.map((r) => withExtras(profile, r)) });
+  }
   return NextResponse.json({
     items: rows.map((r) => stripSensitive(entity, r)),
   });
@@ -222,6 +256,7 @@ export async function POST(
 
   if (body.action === "bulk_delete" && Array.isArray(body.ids)) {
     await bulkDeleteRecords(entity, body.ids as string[]);
+    if (entity === "events") for (const id of body.ids as string[]) await saveEventExtras(id, null);
     await logActivity({
       userId: auth.admin.user.id,
       userEmail: auth.admin.user.email,
@@ -267,10 +302,12 @@ export async function POST(
   }
 
   try {
+    const extras = entity === "events" ? takeExtras(clean) : null;
     const created = await createRecord<Record<string, unknown>>(entity, {
       id: crypto.randomUUID(),
       ...clean,
     });
+    if (extras) await saveEventExtras(String(created.id), extras);
     await logActivity({
       userId: auth.admin.user.id,
       userEmail: auth.admin.user.email,
@@ -356,12 +393,14 @@ export async function PATCH(
     }
   }
 
-  // Site content is saved on its own screen: an older copy in the profile form must not overwrite it.
+  // Site content and event numbers are saved on their own screens: an older copy in the profile form must not overwrite them.
   if (entity === "profiles" && clean.hero_settings && typeof clean.hero_settings === "object") {
-    const existing = await getRecordById<{ hero_settings?: { site?: unknown } }>(entity, id);
+    const existing = await getRecordById<{ hero_settings?: { site?: unknown; events?: unknown } }>(entity, id);
     const next = { ...(clean.hero_settings as Record<string, unknown>) };
-    delete next.site;
-    if (existing?.hero_settings?.site) next.site = existing.hero_settings.site;
+    for (const key of ["site", "events"] as const) {
+      delete next[key];
+      if (existing?.hero_settings?.[key]) next[key] = existing.hero_settings[key];
+    }
     clean.hero_settings = next;
   }
 
@@ -379,10 +418,12 @@ export async function PATCH(
   }
 
   try {
+    const extras = entity === "events" ? takeExtras(clean) : null;
     const updated = await updateRecord<Record<string, unknown>>(entity, id, clean);
     if (!updated) {
       return NextResponse.json({ error: "Record not found" }, { status: 404 });
     }
+    if (extras) await saveEventExtras(id, extras);
     await logActivity({
       userId: auth.admin.user.id,
       userEmail: auth.admin.user.email,
@@ -436,6 +477,7 @@ export async function DELETE(
   if (!deleted) {
     return NextResponse.json({ error: "Record not found" }, { status: 404 });
   }
+  if (entity === "events") await saveEventExtras(id, null);
 
   await logActivity({
     userId: auth.admin.user.id,
